@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SnapCard 一問一答単語帳アプリ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* 3Dカード反転アニメーション用スタイル */
+    .perspective-1200 {
+      perspective: 1200px;
+    }
+    .preserve-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .card-inner {
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-900">
+  <!-- トップヘッダー -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- アプリロゴ＆日次ノルマバッジ -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0">
+          SC
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-sm sm:text-base tracking-tight text-slate-900 truncate">
+              SnapCard
+            </h1>
+            <span
+              id="quotaStatusBadge"
+              class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 shrink-0"
+            >
+              今日のノルマ未達成
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 hidden sm:block truncate">
+            写真から一問一答・カタカナ読み・答え自動補完
+          </p>
+        </div>
+      </div>
+
+      <!-- ナビゲーションタブ -->
+      <nav class="flex items-center gap-1 sm:gap-1.5 bg-slate-100 p-1 rounded-xl shrink-0">
+        <button
+          id="tabStudyBtn"
+          type="button"
+          class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-brand-700 shadow-xs"
+        >
+          学習
+        </button>
+        <button
+          id="tabCaptureBtn"
+          type="button"
+          class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>写真作成</span>
+        </button>
+        <button
+          id="openReminderModalBtn"
+          type="button"
+          class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1"
+          title="毎日通知・ロック設定"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <span class="hidden md:inline">通知設定</span>
+        </button>
+        <button
+          id="openShareModalBtn"
+          type="button"
+          class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1"
+          title="他の人にシェアする"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+          <span class="hidden md:inline">シェア</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- トースト通知エリア（alertの代替） -->
+  <div id="toastBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] pointer-events-none">
+    <div id="toastInner" class="bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-2xl shadow-lg flex items-center justify-between gap-3">
+      <span id="toastMessage"></span>
+    </div>
+  </div>
+
+  <!-- 1日1回ノルマ未達成時のアプリ内ロック画面 -->
+  <div
+    id="dailyLockOverlay"
+    class="hidden fixed inset-0 z-40 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4"
+  >
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+
+      <div class="space-y-1.5">
+        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700">
+          1日1回 勉強ノルマロック中
+        </span>
+        <h2 class="text-xl font-extrabold text-slate-900">
+          今日の勉強を終わらせよう！
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          毎日1回カードをめくって学習すると今日のロックが解除されます。指定時刻を過ぎると、達成するまで10分おきに通知リマインダーが作動します。
+        </p>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-left space-y-1 text-xs text-slate-600">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-slate-700">本日の学習進捗</span>
+          <span id="lockProgressText" class="font-bold text-brand-700">0 / 3 枚</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-slate-700">設定リマインダー</span>
+          <span id="lockScheduleText" class="font-semibold text-slate-800">21:00〜（10分おき）</span>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <button
+          id="startStudyFromLockBtn"
+          type="button"
+          class="w-full py-3.5 px-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm transition"
+        >
+          今すぐ単語帳を開いて勉強する
+        </button>
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <button
+            id="openReminderFromLockBtn"
+            type="button"
+            class="flex-1 py-2.5 px-3 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold transition"
+          >
+            通知・iPhone連携を見る
+          </button>
+          <button
+            id="completeQuotaTodayBtn"
+            type="button"
+            class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold transition"
+          >
+            今日分クリア扱いにする
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-6">
+    <!-- ==================== 学習ビュー ==================== -->
+    <section id="studyView" class="space-y-6">
+      <!-- ステータス＆コントロールバー -->
+      <div class="bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-5 shadow-xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <!-- 単語帳デッキ選択 -->
+          <div class="flex items-center gap-2 flex-wrap">
+            <label for="deckSelect" class="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              単語帳
+            </label>
+            <select
+              id="deckSelect"
+              class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            ></select>
+            <button
+              id="addCardManualBtn"
+              type="button"
+              class="px-3 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition flex items-center gap-1"
+            >
+              <span>＋ カード追加</span>
+            </button>
+          </div>
+
+          <!-- 表裏反転モード切替＆ノルマ状況 -->
+          <div class="flex items-center justify-between sm:justify-end gap-2.5 flex-wrap">
+            <button
+              id="toggleReverseBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2 transition shadow-2xs"
+            >
+              <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+              </svg>
+              <span id="reverseModeLabel">表裏反転：OFF（表→裏）</span>
+            </button>
+
+            <div class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-2 rounded-xl">
+              今日のノルマ: <span id="dailyQuotaCountText" class="font-extrabold text-brand-700">0/3</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- リマインダー通知ステータスバー -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs">
+          <div class="flex items-center gap-2 text-slate-600 flex-wrap">
+            <span class="inline-flex items-center gap-1.5 font-semibold text-slate-800">
+              <span id="reminderDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="reminderStatusSummary">通知リマインダー：21:00開始 / 10分おき</span>
+            </span>
+            <span id="nextReminderCountdown" class="text-slate-400"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              id="testNotifyNowBtn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition"
+            >
+              通知テスト
+            </button>
+            <button
+              id="openLockPreviewBtn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold transition"
+            >
+              ロック画面確認
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- フラッシュカード表示エリア -->
+      <div id="cardStageArea" class="space-y-4">
+        <div class="flex items-center justify-between px-1 text-xs text-slate-500 font-medium">
+          <span id="cardCounterText">カード 1 / 1</span>
+          <span>タップで裏返す / 左右スワイプで次へ</span>
+        </div>
+
+        <!-- 3D反転カード -->
+        <div
+          id="flashcardWrapper"
+          class="perspective-1200 w-full max-w-2xl mx-auto cursor-pointer select-none"
+          role="button"
+          tabindex="0"
+          aria-label="カードをタップして裏返す"
+        >
+          <div id="flashcardInner" class="card-inner preserve-3d relative min-h-[290px] sm:min-h-[330px] w-full">
+            <!-- カードの表面（通常は表、反転モード時は裏が表示される） -->
+            <div class="backface-hidden absolute inset-0 bg-white border-2 border-slate-200/90 hover:border-brand-300 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2">
+                <span
+                  id="frontSideBadge"
+                  class="px-3 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-700"
+                >
+                  表面（問題・単語）
+                </span>
+                <button
+                  id="editCurrentCardBtn"
+                  type="button"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition z-10"
+                >
+                  編集
+                </button>
+              </div>
+
+              <div class="my-auto py-4 text-center space-y-2.5">
+                <p
+                  id="cardFrontReading"
+                  class="text-sm sm:text-base font-bold text-brand-600 tracking-wide min-h-[1.25rem]"
+                ></p>
+                <h2
+                  id="cardFrontText"
+                  class="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-snug break-words"
+                ></h2>
+              </div>
+
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span id="cardFrontHint">タップして答え・意味を見る</span>
+                <span id="cardMasteredBadge" class="font-semibold"></span>
+              </div>
+            </div>
+
+            <!-- カードの裏面 -->
+            <div class="backface-hidden rotate-y-180 absolute inset-0 bg-slate-900 text-white border-2 border-slate-800 rounded-3xl p-6 sm:p-8 shadow-md flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2">
+                <span
+                  id="backSideBadge"
+                  class="px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-brand-200"
+                >
+                  裏面（答え・意味）
+                </span>
+                <button
+                  id="editCurrentCardBackBtn"
+                  type="button"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition z-10"
+                >
+                  編集
+                </button>
+              </div>
+
+              <div class="my-auto py-4 text-center space-y-3">
+                <p
+                  id="cardBackSubText"
+                  class="text-xs sm:text-sm font-medium text-slate-300"
+                ></p>
+                <div
+                  id="cardBackText"
+                  class="text-xl sm:text-3xl font-bold text-white leading-relaxed break-words"
+                ></div>
+                <p
+                  id="cardNoteText"
+                  class="text-xs sm:text-sm text-amber-200/90 bg-white/10 inline-block px-3.5 py-1.5 rounded-xl max-w-lg"
+                ></p>
+              </div>
+
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span>タップして表に戻る</span>
+                <span>次のカードへ進もう</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- カード操作ボタン群 -->
+        <div class="max-w-2xl mx-auto flex items-center justify-between gap-2.5 pt-1">
+          <button
+            id="prevCardBtn"
+            type="button"
+            class="px-4 py-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-700 transition flex items-center gap-1.5"
+          >
+            <span>← 前へ</span>
+          </button>
+
+          <button
+            id="flipCardBtn"
+            type="button"
+            class="flex-1 py-3 px-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-xs transition"
+          >
+            裏返す / 表に戻す
+          </button>
+
+          <button
+            id="nextCardBtn"
+            type="button"
+            class="px-4 py-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-700 transition flex items-center gap-1.5"
+          >
+            <span>次へ →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 登録カード一覧 -->
+      <div class="bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-6 shadow-xs space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">この単語帳のカード一覧</h3>
+            <p class="text-xs text-slate-500">カタカナ読み仮名・答え・補足を確認・編集できます</p>
+          </div>
+          <span id="deckCardCountBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
+            0 枚
+          </span>
+        </div>
+
+        <div id="cardListContainer" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 写真から作成ビュー ==================== -->
+    <section id="captureView" class="hidden space-y-6">
+      <div class="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-7 shadow-xs space-y-5">
+        <div class="space-y-1.5">
+          <p class="font-bold text-slate-800">1. 公開用のURL（https://〜）を用意する</p>
+          <p class="text-xs text-slate-500">
+            下の「blob:」はプレビュー画面内だけの仮アドレスなので、このままSafariで開いたり共有したりすると開けません。HTMLファイルをGitHub PagesやVercelなどに公開して作った <span class="font-semibold text-slate-700">https://</span> のURLをLINEやメッセージで送ってください。
+          </p>
+          <div class="flex items-center gap-2 pt-1">
+            <input
+              id="shareUrlInput"
+              type="text"
+              readonly
+              class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700"
+            />
+            <button
+              id="copyShareUrlBtn"
+              type="button"
+              class="shrink-0 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition"
+            >
+              コピー
+            </button>
+          </div>
+          <p id="blobUrlWarningText" class="hidden text-[11px] font-semibold text-amber-700">
+            ※ 現在はプレビュー用の仮URL（blob:）が表示されています。他の人やSafariで開く場合は、公開した https:// のURLを使ってください。
+          </p>
+        </div>
+
+        <!-- 単語帳名＆答え補完オプション -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label for="newDeckNameInput" class="block text-xs font-bold text-slate-700">
+              保存先の単語帳名
+            </label>
+            <input
+              id="newDeckNameInput"
+              type="text"
+              placeholder="例：中学公民・歴史 / 英単語テスト"
+              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            />
+          </div>
+
+          <div class="flex items-end">
+            <label class="w-full flex items-center gap-3 bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3.5 py-2.5 cursor-pointer">
+              <input
+                id="autoSolveMissingAnswerCheckbox"
+                type="checkbox"
+                checked
+                class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500"
+              />
+              <div class="text-xs">
+                <span class="font-bold text-emerald-950 block">答えが載っていない問題もAIで自動解答</span>
+                <span class="text-emerald-800/80">社会・問題集の未解答問題も答えを補完します</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- カメラ撮影・画像選択ボタン -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="flex flex-col items-center justify-center gap-2 p-5 rounded-2xl border-2 border-dashed border-brand-300 bg-brand-50/40 hover:bg-brand-50 cursor-pointer transition text-center">
+            <input
+              id="cameraFileInput"
+              type="file"
+              accept="image/*"
+              capture="environment"
+              class="hidden"
+            />
+            <div class="w-11 h-11 rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow-xs">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-brand-900">カメラでパシャっと撮影</p>
+              <p class="text-xs text-slate-500">スマホのカメラを起動します</p>
+            </div>
+          </label>
+
+          <label class="flex flex-col items-center justify-center gap-2 p-5 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/60 hover:bg-slate-100/70 cursor-pointer transition text-center">
+            <input
+              id="galleryFileInput"
+              type="file"
+              accept="image/*"
+              class="hidden"
+            />
+            <div class="w-11 h-11 rounded-2xl bg-slate-800 text-white flex items-center justify-center shadow-xs">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-slate-800">写真ライブラリから選択</p>
+              <p class="text-xs text-slate-500">保存済みの問題・単語写真を選びます</p>
+            </div>
+          </label>
+        </div>
+
+        <!-- 選択画像プレビュー＆AI抽出ボタン -->
+        <div id="selectedImageArea" class="hidden space-y-4 pt-2 border-t border-slate-100">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <img
+              id="selectedImagePreview"
+              src=""
+              alt="選択された勉強写真"
+              class="w-full sm:w-44 h-44 object-cover rounded-2xl border border-slate-200 bg-slate-100"
+            />
+            <div class="flex-1 space-y-2.5 w-full">
+              <p class="text-xs font-bold text-slate-700">この写真から一問一答カードを抽出します</p>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                問題文・単語・カタカナ読み・答え（未記載の場合はAI自動判断）をまとめて作成します。抽出後に内容を自由に変更できます。
+              </p>
+              <div class="flex items-center gap-2.5 pt-1">
+                <button
+                  id="extractFromPhotoBtn"
+                  type="button"
+                  class="px-5 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-xs transition flex items-center gap-2"
+                >
+                  <span id="extractBtnLabel">AIで一問一答＆読み仮名を作成</span>
+                </button>
+                <button
+                  id="clearPhotoBtn"
+                  type="button"
+                  class="px-3.5 py-3 rounded-2xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
+                >
+                  クリア
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI抽出結果のプレビュー・編集エリア -->
+      <div id="extractedDraftSection" class="hidden bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">抽出された一問一答カード（確認・修正）</h3>
+            <p class="text-xs text-slate-500">問題・カタカナ読み・答えを確認して、単語帳に保存しましょう</p>
+          </div>
+          <button
+            id="addDraftRowBtn"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition self-start sm:self-auto"
+          >
+            ＋ 行を追加
+          </button>
+        </div>
+
+        <div id="draftRowsContainer" class="space-y-3"></div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button
+            id="discardDraftBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 transition"
+          >
+            破棄する
+          </button>
+          <button
+            id="saveDraftToDeckBtn"
+            type="button"
+            class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs transition"
+          >
+            単語帳に保存して学習する
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== カード追加・編集モーダル ==================== -->
+  <div id="cardEditModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="cardModalTitle" class="text-base font-bold text-slate-900">カードを編集</h3>
+        <button id="closeCardModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="modalFrontInput" class="block text-xs font-bold text-slate-700 mb-1">
+            表面（単語・用語・問題文）
+          </label>
+          <textarea
+            id="modalFrontInput"
+            rows="2"
+            placeholder="例：三権分立 / perseverance"
+            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
+          ></textarea>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="modalReadingInput" class="block text-xs font-bold text-slate-700">
+              カタカナ読み仮名
+            </label>
+            <button
+              id="autoReadingModalBtn"
+              type="button"
+              class="text-xs font-bold text-brand-600 hover:text-brand-700"
+            >
+              AIで読み仮名を自動生成
+            </button>
+          </div>
+          <input
+            id="modalReadingInput"
+            type="text"
+            placeholder="例：サンケンブンリツ / パーシビアランス"
+            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
+          />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="modalBackInput" class="block text-xs font-bold text-slate-700">
+              裏面（答え・意味・解説）
+            </label>
+            <button
+              id="autoAnswerModalBtn"
+              type="button"
+              class="text-xs font-bold text-emerald-700 hover:text-emerald-800"
+            >
+              AIで答えを自動判断
+            </button>
+          </div>
+          <textarea
+            id="modalBackInput"
+            rows="3"
+            placeholder="例：立法・行政・司法の3つの権力を分け、互いに抑制・均衡を図る仕組み"
+            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
+          ></textarea>
+        </div>
+
+        <div>
+          <label for="modalNoteInput" class="block text-xs font-bold text-slate-700 mb-1">
+            補足メモ・覚え方
+          </label>
+          <input
+            id="modalNoteInput"
+            type="text"
+            placeholder="例：モンテスキュー『法の精神』とセットで覚える"
+            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
+          />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 gap-2">
+        <button
+          id="deleteSingleCardBtn"
+          type="button"
+          class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition"
+        >
+          削除
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button
+            id="cancelCardModalBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
+          >
+            キャンセル
+          </button>
+          <button
+            id="saveCardModalBtn"
+            type="button"
+            class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition"
+          >
+            保存する
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 毎日通知・10分リマインダー＆iPhone連携モーダル ==================== -->
+  <div id="reminderModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">毎日通知・ノルマ・iPhone連携</h3>
+        <button id="closeReminderModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs sm:text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="reminderTimeInput" class="block text-xs font-bold text-slate-700 mb-1">
+              毎日通知を始める時刻
+            </label>
+            <input
+              id="reminderTimeInput"
+              type="time"
+              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-900"
+            />
+          </div>
+
+          <div>
+            <label for="dailyQuotaGoalInput" class="block text-xs font-bold text-slate-700 mb-1">
+              1日の最低ノルマ（めくる枚数）
+            </label>
+            <input
+              id="dailyQuotaGoalInput"
+              type="number"
+              min="1"
+              max="50"
+              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-900"
+            />
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 cursor-pointer">
+          <div>
+            <span class="font-bold text-slate-800 block">達成するまで10分おきに通知リマインダー</span>
+            <span class="text-xs text-slate-500">指定時刻以降、今日のノルマが終わるまで10分ごとに通知します</span>
+          </div>
+          <input
+            id="repeatEvery10MinCheckbox"
+            type="checkbox"
+            class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500 shrink-0"
+          />
+        </label>
+
+        <label class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 cursor-pointer">
+          <div>
+            <span class="font-bold text-slate-800 block">未達成時にアプリ内ロック画面を表示</span>
+            <span class="text-xs text-slate-500">今日の勉強が終わるまで、アプリ画面を学習ロックします</span>
+          </div>
+          <input
+            id="lockUntilQuotaCheckbox"
+            type="checkbox"
+            class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500 shrink-0"
+          />
+        </label>
+
+        <div class="flex items-center justify-between gap-2 bg-brand-50/70 border border-brand-200/70 rounded-2xl p-3.5">
+          <div class="text-xs text-brand-950">
+            <span class="font-bold block">ブラウザ通知の許可状態</span>
+            <span id="notifPermissionText" class="text-brand-800">確認中...</span>
+          </div>
+          <button
+            id="requestNotifPermBtn"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shrink-0 transition"
+          >
+            通知を許可する
+          </button>
+        </div>
+
+        <!-- iPhone仕様と他アプリ制限・10分通知の現実的な設定手順 -->
+        <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-4 space-y-2 text-xs text-amber-950 leading-relaxed">
+          <p class="font-bold text-amber-900">iPhoneで「10分おき通知」や「他アプリ制限」を確実に行うコツ</p>
+          <p>
+            iPhoneのブラウザ単体では、画面を閉じている間のバックグラウンド10分間隔通知や、他のiPhoneアプリ（SNS・ゲーム等）の強制ブロックはOS制限によりできません。以下のiPhone標準機能を組み合わせると確実です。
+          </p>
+          <ol class="list-decimal list-inside space-y-1 text-amber-900/90">
+            <li><strong>ホーム画面に追加</strong>：Safariの共有ボタン（□↑）→「ホーム画面に追加」。</li>
+            <li><strong>ショートカット（オートメーション）</strong>：毎日指定時刻に通知を出し、10分待機→未達成なら再度通知するオートメーションを作成。</li>
+            <li><strong>スクリーンタイム</strong>：設定＞スクリーンタイム＞「アプリ使用時間の制限」で対象アプリを制限し、勉強後に解除。</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button
+          id="cancelReminderModalBtn"
+          type="button"
+          class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
+        >
+          閉じる
+        </button>
+        <button
+          id="saveReminderSettingsBtn"
+          type="button"
+          class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition"
+        >
+          設定を保存
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 他の人にシェアする案内モーダル ==================== -->
+  <div id="shareModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">他の人にシェアする方法</h3>
+        <button id="closeShareModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+        <div class="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-3.5 text-emerald-950">
+          <p class="font-bold text-emerald-900 mb-1">各自の勉強内容は混ざりません</p>
+          <p class="text-xs text-emerald-900/85">
+            アプリをシェアしても、データはお互いのスマホ・ブラウザ内に別々に保存されます。相手が撮った写真や作った単語帳は相手だけのものになり、あなたの写真や学習記録も相手には共有されません。
+          </p>
+        </div>
+
+        <div class="space-y-1.5">
+          <p class="font-bold text-slate-800">1. アプリのリンク（URL）を送る</p>
+          <p class="text-xs text-slate-500">
+            下のURLをコピーしてLINEやメッセージで送るだけで、相手も自分の端末からすぐに使い始められます。
+          </p>
+          <div class="flex items-center gap-2 pt-1">
+            <input
+              id="shareUrlInput"
+              type="text"
+              readonly
+              class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700"
+            />
+            <button
+              id="copyShareUrlBtn"
+              type="button"
+              class="shrink-0 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition"
+            >
+              コピー
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <p class="font-bold text-slate-800">2. 相手にも「写真作成」を使ってもらう</p>
+          <p class="text-xs text-slate-500">
+            相手は「写真作成」タブから自分の問題集や単語リストを撮影し、カタカナ読み・答え自動補完・表裏反転を使って各自で勉強できます。
+          </p>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-1.5 text-xs text-slate-700">
+          <p class="font-bold text-slate-900">3. スマホのホーム画面に貼り付ける手順</p>
+          <p><span class="font-bold">iPhone（Safari）</span>：画面下の共有ボタン（□↑）→「ホーム画面に追加」→「追加」</p>
+          <p><span class="font-bold">Android（Chrome）</span>：右上のメニュー（⋮）→「ホーム画面に追加」または「アプリをインストール」</p>
+          <p class="text-[11px] text-slate-500">
+            ※ まずHTMLファイルをGitHub PagesやVercelなどに公開してURLを用意し、そのURLをスマホのブラウザで開いてから追加してください。
+          </p>
+        </div>
+      </div>
+
+      <div class="pt-2 flex justify-end">
+        <button
+          id="doneShareModalBtn"
+          type="button"
+          class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
+        >
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 状態管理・ローカルストレージ永続化（端末ごとに独立して保存）
+    // =========================================================================
+    const STORAGE_KEY = 'snapcard_study_app_v1';
+
+    function getTodayDateString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function createInitialState() {
+      return {
+        decks: [
+          {
+            id: 'deck-social-1',
+            name: '中学社会（歴史・公民）サンプル',
+            cards: [
+              {
+                id: 'c-1',
+                front: '三権分立',
+                reading: 'サンケンブンリツ',
+                back: '立法・行政・司法の3つの権力を分立させ、互いに抑制と均衡を保つ仕組み。',
+                note: 'モンテスキュー『法の精神』が有名',
+                reviewed: false,
+              },
+              {
+                id: 'c-2',
+                front: '1185年頃に源頼朝が開いたとされる幕府はどこ？（答え未記載の例）',
+                reading: 'カマクラバクフ',
+                back: '鎌倉幕府',
+                note: '※問題に答えがなくてもAIが自動補完できる例',
+                reviewed: false,
+              },
+              {
+                id: 'c-3',
+                front: 'perseverance',
+                reading: 'パーシビアランス',
+                back: '忍耐、不屈の努力、やり抜く力',
+                note: '火星探査車の名前にも使われた英単語',
+                reviewed: false,
+              },
+            ],
+          },
+        ],
+        activeDeckId: 'deck-social-1',
+        currentCardIndex: 0,
+        isFlipped: false,
+        reverseSides: false,
+        settings: {
+          reminderTime: '21:00',
+          repeatEvery10Min: true,
+          lockUntilQuota: true,
+          dailyQuotaGoal: 3,
+        },
+        dailyProgress: {
+          date: getTodayDateString(),
+          reviewedCount: 0,
+          completedToday: false,
+          lastNotifiedSlotKey: '',
+        },
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        const base = createInitialState();
+        const merged = {
+          ...base,
+          ...parsed,
+          settings: { ...base.settings, ...(parsed.settings || {}) },
+          dailyProgress: { ...base.dailyProgress, ...(parsed.dailyProgress || {}) },
+        };
+        // 日付が変わっていたら今日のノルマ進捗をリセット
+        const today = getTodayDateString();
+        if (merged.dailyProgress.date !== today) {
+          merged.dailyProgress = {
+            date: today,
+            reviewedCount: 0,
+            completedToday: false,
+            lastNotifiedSlotKey: '',
+          };
+        }
+        if (!Array.isArray(merged.decks) || merged.decks.length === 0) {
+          merged.decks = base.decks;
+        }
+        if (!merged.decks.some((d) => d.id === merged.activeDeckId)) {
+          merged.activeDeckId = merged.decks[0].id;
+        }
+        return merged;
+      } catch (err) {
+        console.error('状態読み込みエラー:', err);
+        return createInitialState();
+      }
+    }
+
+    let state = loadState();
+    let draftCards = [];
+    let selectedPhotoBase64 = '';
+    let selectedPhotoMimeType = 'image/jpeg';
+    let editingCardId = null; // nullの場合は新規追加
+    let isExtractingPhoto = false;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('状態保存エラー:', err);
+        showToast('端末の保存容量上限に達した可能性があります');
+      }
+    }
+
+    // =========================================================================
+    // DOM参照
+    // =========================================================================
+    const el = {
+      quotaStatusBadge: document.getElementById('quotaStatusBadge'),
+      tabStudyBtn: document.getElementById('tabStudyBtn'),
+      tabCaptureBtn: document.getElementById('tabCaptureBtn'),
+      studyView: document.getElementById('studyView'),
+      captureView: document.getElementById('captureView'),
+
+      toastBanner: document.getElementById('toastBanner'),
+      toastMessage: document.getElementById('toastMessage'),
+
+      // ロック画面
+      dailyLockOverlay: document.getElementById('dailyLockOverlay'),
+      lockProgressText: document.getElementById('lockProgressText'),
+      lockScheduleText: document.getElementById('lockScheduleText'),
+      startStudyFromLockBtn: document.getElementById('startStudyFromLockBtn'),
+      openReminderFromLockBtn: document.getElementById('openReminderFromLockBtn'),
+      completeQuotaTodayBtn: document.getElementById('completeQuotaTodayBtn'),
+
+      // 学習コントロール＆カード
+      deckSelect: document.getElementById('deckSelect'),
+      addCardManualBtn: document.getElementById('addCardManualBtn'),
+      toggleReverseBtn: document.getElementById('toggleReverseBtn'),
+      reverseModeLabel: document.getElementById('reverseModeLabel'),
+      dailyQuotaCountText: document.getElementById('dailyQuotaCountText'),
+      reminderDot: document.getElementById('reminderDot'),
+      reminderStatusSummary: document.getElementById('reminderStatusSummary'),
+      nextReminderCountdown: document.getElementById('nextReminderCountdown'),
+      testNotifyNowBtn: document.getElementById('testNotifyNowBtn'),
+      openLockPreviewBtn: document.getElementById('openLockPreviewBtn'),
+
+      cardCounterText: document.getElementById('cardCounterText'),
+      flashcardWrapper: document.getElementById('flashcardWrapper'),
+      flashcardInner: document.getElementById('flashcardInner'),
+      frontSideBadge: document.getElementById('frontSideBadge'),
+      backSideBadge: document.getElementById('backSideBadge'),
+      cardFrontReading: document.getElementById('cardFrontReading'),
+      cardFrontText: document.getElementById('cardFrontText'),
+      cardFrontHint: document.getElementById('cardFrontHint'),
+      cardMasteredBadge: document.getElementById('cardMasteredBadge'),
+      cardBackSubText: document.getElementById('cardBackSubText'),
+      cardBackText: document.getElementById('cardBackText'),
+      cardNoteText: document.getElementById('cardNoteText'),
+      editCurrentCardBtn: document.getElementById('editCurrentCardBtn'),
+      editCurrentCardBackBtn: document.getElementById('editCurrentCardBackBtn'),
+      prevCardBtn: document.getElementById('prevCardBtn'),
+      flipCardBtn: document.getElementById('flipCardBtn'),
+      nextCardBtn: document.getElementById('nextCardBtn'),
+      deckCardCountBadge: document.getElementById('deckCardCountBadge'),
+      cardListContainer: document.getElementById('cardListContainer'),
+
+      // 写真作成ビュー
+      newDeckNameInput: document.getElementById('newDeckNameInput'),
+      autoSolveMissingAnswerCheckbox: document.getElementById('autoSolveMissingAnswerCheckbox'),
+      cameraFileInput: document.getElementById('cameraFileInput'),
+      galleryFileInput: document.getElementById('galleryFileInput'),
+      selectedImageArea: document.getElementById('selectedImageArea'),
+      selectedImagePreview: document.getElementById('selectedImagePreview'),
+      extractFromPhotoBtn: document.getElementById('extractFromPhotoBtn'),
+      extractBtnLabel: document.getElementById('extractBtnLabel'),
+      clearPhotoBtn: document.getElementById('clearPhotoBtn'),
+      extractedDraftSection: document.getElementById('extractedDraftSection'),
+      draftRowsContainer: document.getElementById('draftRowsContainer'),
+      addDraftRowBtn: document.getElementById('addDraftRowBtn'),
+      discardDraftBtn: document.getElementById('discardDraftBtn'),
+      saveDraftToDeckBtn: document.getElementById('saveDraftToDeckBtn'),
+
+      // カード編集モーダル
+      cardEditModal: document.getElementById('cardEditModal'),
+      cardModalTitle: document.getElementById('cardModalTitle'),
+      closeCardModalBtn: document.getElementById('closeCardModalBtn'),
+      cancelCardModalBtn: document.getElementById('cancelCardModalBtn'),
+      saveCardModalBtn: document.getElementById('saveCardModalBtn'),
+      deleteSingleCardBtn: document.getElementById('deleteSingleCardBtn'),
+      modalFrontInput: document.getElementById('modalFrontInput'),
+      modalReadingInput: document.getElementById('modalReadingInput'),
+      autoReadingModalBtn: document.getElementById('autoReadingModalBtn'),
+      modalBackInput: document.getElementById('modalBackInput'),
+      autoAnswerModalBtn: document.getElementById('autoAnswerModalBtn'),
+      modalNoteInput: document.getElementById('modalNoteInput'),
+
+      // 通知設定モーダル
+      openReminderModalBtn: document.getElementById('openReminderModalBtn'),
+      reminderModal: document.getElementById('reminderModal'),
+      closeReminderModalBtn: document.getElementById('closeReminderModalBtn'),
+      cancelReminderModalBtn: document.getElementById('cancelReminderModalBtn'),
+      saveReminderSettingsBtn: document.getElementById('saveReminderSettingsBtn'),
+      reminderTimeInput: document.getElementById('reminderTimeInput'),
+      dailyQuotaGoalInput: document.getElementById('dailyQuotaGoalInput'),
+      repeatEvery10MinCheckbox: document.getElementById('repeatEvery10MinCheckbox'),
+      lockUntilQuotaCheckbox: document.getElementById('lockUntilQuotaCheckbox'),
+      notifPermissionText: document.getElementById('notifPermissionText'),
+      requestNotifPermBtn: document.getElementById('requestNotifPermBtn'),
+
+      // シェアモーダル
+      openShareModalBtn: document.getElementById('openShareModalBtn'),
+      shareModal: document.getElementById('shareModal'),
+      closeShareModalBtn: document.getElementById('closeShareModalBtn'),
+      doneShareModalBtn: document.getElementById('doneShareModalBtn'),
+      shareUrlInput: document.getElementById('shareUrlInput'),
+      copyShareUrlBtn: document.getElementById('copyShareUrlBtn'),
+    };
+
+    // =========================================================================
+    // トースト通知＆Gemini API呼び出し（指数バックオフ付き）
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(message) {
+      el.toastMessage.textContent = message;
+      el.toastBanner.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.toastBanner.classList.add('hidden');
+      }, 3200);
+    }
+
+    async function callGeminiWithRetry(payload, maxRetries = 3) {
+      const apiKey = '';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      let attempt = 0;
+      while (true) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          const data = await response.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) {
+            throw new Error('空のレスポンスです');
+          }
+          return text;
+        } catch (err) {
+          attempt += 1;
+          if (attempt > maxRetries) {
+            throw err;
+          }
+          const delayMs = Math.pow(2, attempt - 1) * 1000;
+          await new Promise((resolve) => setTimeout(resolve, delayMs));
+        }
+      }
+    }
+
+    function parseJsonSafely(rawText) {
+      const cleaned = rawText
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/```$/i, '')
+        .trim();
+      return JSON.parse(cleaned);
+    }
+
+    // 写真から一問一答・カタカナ読み・答え自動補完を抽出
+    async function extractCardsFromImage(base64Data, mimeType, autoSolveMissingAnswer) {
+      const systemInstruction = `
+あなたは優秀な学習教材作成アシスタントです。
+画像内の単語リスト、語彙一覧、一問一答、問題集（社会・歴史・地理・公民・理科・英語など）を読み取り、一問一答フラッシュカードのJSON配列を作成してください。
+
+ルール:
+1. 画像に書かれている単語・用語・問題文を "front" に入れてください。
+2. "reading" には表面の読み仮名をカタカナで入れてください（英単語は発音カタカナ、漢字・熟語・用語はカタカナ読み。文章問題の場合は空文字または主要用語のカタカナ読み）。
+3. "back" には意味や答えを入れてください。${
+        autoSolveMissingAnswer
+          ? '画像内に答えが書かれていない問題であっても、教科知識をもとに正確な答えを自動で判断して "back" に入れてください。'
+          : '画像に書かれている範囲で意味・答えを抽出してください。'
+      }
+4. "note" には短い補足・覚え方のヒントを入れてください（AIで答えを補完した場合は「※答えをAI自動補完」のように分かりやすく添えてください）。
+5. 必ず有効なJSON配列のみを返してください。
+`;
+
+      const payload = {
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                text: 'この写真から一問一答カードを作成してください。答えが載っていない問題も判断して補完してください。',
+              },
+              {
+                inlineData: {
+                  mimeType,
+                  data: base64Data,
+                },
+              },
+            ],
+          },
+        ],
+        systemInstruction: {
+          parts: [{ text: systemInstruction }],
+        },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                front: { type: 'STRING' },
+                reading: { type: 'STRING' },
+                back: { type: 'STRING' },
+                note: { type: 'STRING' },
+              },
+              required: ['front', 'reading', 'back', 'note'],
+            },
+          },
+        },
+      };
+
+      const raw = await callGeminiWithRetry(payload);
+      const parsed = parseJsonSafely(raw);
+      if (!Array.isArray(parsed)) {
+        throw new Error('配列形式ではありません');
+      }
+      return parsed
+        .map((item) => ({
+          front: String(item.front || '').trim(),
+          reading: String(item.reading || '').trim(),
+          back: String(item.back || '').trim(),
+          note: String(item.note || '').trim(),
+        }))
+        .filter((item) => item.front || item.back);
+    }
+
+    // 単語・問題文からカタカナ読み仮名を自動生成
+    async function generateKatakanaReading(frontText, backText = '') {
+      const payload = {
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                text: `次の学習カードの「表面」の読み仮名をカタカナだけで出力してください。余計な説明や記号は不要です。\n表面: ${frontText}\n裏面参考: ${backText}`,
+              },
+            ],
+          },
+        ],
+      };
+      const text = await callGeminiWithRetry(payload);
+      return text.trim().replace(/^["「]|["」]$/g, '');
+    }
+
+    // 問題文・単語から答えを自動判断
+    async function generateAnswerForFront(frontText, readingText = '') {
+      const payload = {
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                text: `次の問題や単語に対する簡潔で正確な答え・意味を日本語で出力してください。余計な前置きは省き、答えだけを端的に書いてください。\n問題・単語: ${frontText}\n読み仮名参考: ${readingText}`,
+              },
+            ],
+          },
+        ],
+      };
+      const text = await callGeminiWithRetry(payload);
+      return text.trim();
+    }
+
+    // =========================================================================
+    // 学習ビューの描画＆カード操作
+    // =========================================================================
+    function getActiveDeck() {
+      return state.decks.find((d) => d.id === state.activeDeckId) || state.decks[0];
+    }
+
+    function recordDailyStudyProgress() {
+      const today = getTodayDateString();
+      if (state.dailyProgress.date !== today) {
+        state.dailyProgress = {
+          date: today,
+          reviewedCount: 0,
+          completedToday: false,
+          lastNotifiedSlotKey: '',
+        };
+      }
+      state.dailyProgress.reviewedCount += 1;
+      if (state.dailyProgress.reviewedCount >= state.settings.dailyQuotaGoal) {
+        state.dailyProgress.completedToday = true;
+      }
+      saveState();
+      renderQuotaAndLockStatus();
+    }
+
+    function renderStudyView() {
+      // デッキセレクト描画
+      el.deckSelect.innerHTML = '';
+      state.decks.forEach((deck) => {
+        const option = document.createElement('option');
+        option.value = deck.id;
+        option.textContent = `${deck.name} (${deck.cards.length}枚)`;
+        if (deck.id === state.activeDeckId) {
+          option.selected = true;
+        }
+        el.deckSelect.appendChild(option);
+      });
+
+      // 表裏反転モードボタン表示
+      if (state.reverseSides) {
+        el.reverseModeLabel.textContent = '表裏反転：ON（裏→表）';
+        el.toggleReverseBtn.classList.add('border-brand-400', 'bg-brand-50/60', 'text-brand-800');
+      } else {
+        el.reverseModeLabel.textContent = '表裏反転：OFF（表→裏）';
+        el.toggleReverseBtn.classList.remove('border-brand-400', 'bg-brand-50/60', 'text-brand-800');
+      }
+
+      const deck = getActiveDeck();
+      const cards = deck.cards;
+
+      if (state.currentCardIndex >= cards.length) {
+        state.currentCardIndex = Math.max(0, cards.length - 1);
+      }
+
+      // カード反転角度適用
+      if (state.isFlipped) {
+        el.flashcardInner.classList.add('rotate-y-180');
+      } else {
+        el.flashcardInner.classList.remove('rotate-y-180');
+      }
+
+      el.deckCardCountBadge.textContent = `${cards.length} 枚`;
+
+      if (cards.length === 0) {
+        el.cardCounterText.textContent = 'カード 0 / 0';
+        el.cardFrontReading.textContent = '';
+        el.cardFrontText.textContent = 'この単語帳にはまだカードがありません';
+        el.cardFrontHint.textContent = '「＋ カード追加」または「写真作成」タブから追加できます';
+        el.cardMasteredBadge.textContent = '';
+        el.cardBackSubText.textContent = '';
+        el.cardBackText.textContent = 'カードを追加して学習を始めましょう';
+        el.cardNoteText.textContent = '';
+        el.cardNoteText.classList.add('hidden');
+      } else {
+        const card = cards[state.currentCardIndex];
+        el.cardCounterText.textContent = `カード ${state.currentCardIndex + 1} / ${cards.length}`;
+
+        if (!state.reverseSides) {
+          // 通常モード：表面（問題・単語＋カタカナ読み）が表、裏面（答え）が裏
+          el.frontSideBadge.textContent = '表面（問題・単語）';
+          el.backSideBadge.textContent = '裏面（答え・意味）';
+          el.cardFrontReading.textContent = card.reading ? `【${card.reading}】` : '';
+          el.cardFrontText.textContent = card.front;
+          el.cardFrontHint.textContent = 'タップして答え・意味を見る';
+          el.cardBackSubText.textContent = card.reading ? `${card.front}（${card.reading}）` : card.front;
+          el.cardBackText.textContent = card.back;
+        } else {
+          // 表裏反転モード：裏面（答え）が表に出て、裏返すと表面（問題・単語＋カタカナ読み）が出る
+          el.frontSideBadge.textContent = '反転中：裏面が表（答え・意味）';
+          el.backSideBadge.textContent = '反転中：表面が裏（問題・単語）';
+          el.cardFrontReading.textContent = '答えから問題を思い出そう';
+          el.cardFrontText.textContent = card.back;
+          el.cardFrontHint.textContent = 'タップして問題・単語とカタカナ読みを確認';
+          el.cardBackSubText.textContent = card.reading ? `カタカナ読み：${card.reading}` : '';
+          el.cardBackText.textContent = card.front;
+        }
+
+        el.cardMasteredBadge.textContent = card.reviewed ? '学習済み ✓' : '未学習';
+        el.cardMasteredBadge.className = card.reviewed
+          ? 'font-bold text-emerald-600'
+          : 'font-semibold text-slate-400';
+
+        if (card.note) {
+          el.cardNoteText.textContent = card.note;
+          el.cardNoteText.classList.remove('hidden');
+        } else {
+          el.cardNoteText.textContent = '';
+          el.cardNoteText.classList.add('hidden');
+        }
+      }
+
+      renderCardList(cards);
+    }
+
+    function renderCardList(cards) {
+      el.cardListContainer.innerHTML = '';
+      if (cards.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'py-6 text-center text-xs text-slate-400';
+        empty.textContent = '表示するカードがありません。';
+        el.cardListContainer.appendChild(empty);
+        return;
+      }
+
+      cards.forEach((card, idx) => {
+        const row = document.createElement('div');
+        row.className = 'py-3.5 flex items-start justify-between gap-3 hover:bg-slate-50/80 px-2 rounded-xl transition';
+
+        const left = document.createElement('div');
+        left.className = 'min-w-0 flex-1 space-y-0.5 cursor-pointer';
+        left.addEventListener('click', () => {
+          state.currentCardIndex = idx;
+          state.isFlipped = false;
+          saveState();
+          renderStudyView();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        const titleRow = document.createElement('div');
+        titleRow.className = 'flex items-center gap-2 flex-wrap';
+
+        const frontEl = document.createElement('span');
+        frontEl.className = 'text-sm font-bold text-slate-900';
+        frontEl.textContent = `${idx + 1}. ${card.front}`;
+        titleRow.appendChild(frontEl);
+
+        if (card.reading) {
+          const readingEl = document.createElement('span');
+          readingEl.className = 'text-xs font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-md';
+          readingEl.textContent = card.reading;
+          titleRow.appendChild(readingEl);
+        }
+
+        const backEl = document.createElement('p');
+        backEl.className = 'text-xs text-slate-600 line-clamp-2';
+        backEl.textContent = `答え：${card.back}`;
+
+        left.appendChild(titleRow);
+        left.appendChild(backEl);
+
+        if (card.note) {
+          const noteEl = document.createElement('p');
+          noteEl.className = 'text-[11px] text-amber-700';
+          noteEl.textContent = card.note;
+          left.appendChild(noteEl);
+        }
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'shrink-0 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition';
+        editBtn.textContent = '編集';
+        editBtn.addEventListener('click', () => openCardModal(card.id));
+
+        row.appendChild(left);
+        row.appendChild(editBtn);
+        el.cardListContainer.appendChild(row);
+      });
+    }
+
+    function flipCurrentCard() {
+      const deck = getActiveDeck();
+      if (!deck || deck.cards.length === 0) return;
+
+      state.isFlipped = !state.isFlipped;
+      const card = deck.cards[state.currentCardIndex];
+      if (!card.reviewed) {
+        card.reviewed = true;
+      }
+      saveState();
+      recordDailyStudyProgress();
+      renderStudyView();
+    }
+
+    function goToNextCard() {
+      const deck = getActiveDeck();
+      if (!deck || deck.cards.length === 0) return;
+      state.currentCardIndex = (state.currentCardIndex + 1) % deck.cards.length;
+      state.isFlipped = false;
+      saveState();
+      renderStudyView();
+    }
+
+    function goToPrevCard() {
+      const deck = getActiveDeck();
+      if (!deck || deck.cards.length === 0) return;
+      state.currentCardIndex = (state.currentCardIndex - 1 + deck.cards.length) % deck.cards.length;
+      state.isFlipped = false;
+      saveState();
+      renderStudyView();
+    }
+
+    // =========================================================================
+    // カード追加・編集モーダル
+    // =========================================================================
+    function openCardModal(cardId = null) {
+      editingCardId = cardId;
+      const deck = getActiveDeck();
+
+      if (cardId) {
+        const target = deck.cards.find((c) => c.id === cardId);
+        if (!target) return;
+        el.cardModalTitle.textContent = 'カードを編集';
+        el.modalFrontInput.value = target.front || '';
+        el.modalReadingInput.value = target.reading || '';
+        el.modalBackInput.value = target.back || '';
+        el.modalNoteInput.value = target.note || '';
+        el.deleteSingleCardBtn.classList.remove('hidden');
+      } else {
+        el.cardModalTitle.textContent = '新しいカードを追加';
+        el.modalFrontInput.value = '';
+        el.modalReadingInput.value = '';
+        el.modalBackInput.value = '';
+        el.modalNoteInput.value = '';
+        el.deleteSingleCardBtn.classList.add('hidden');
+      }
+
+      el.cardEditModal.classList.remove('hidden');
+    }
+
+    function closeCardModal() {
+      el.cardEditModal.classList.add('hidden');
+      editingCardId = null;
+    }
+
+    // =========================================================================
+    // 写真選択・AI抽出・ドラフト編集
+    // =========================================================================
+    function handlePhotoFileSelected(file) {
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('画像ファイルを選択してください');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+        if (!match) {
+          showToast('画像の読み込みに失敗しました');
+          return;
+        }
+        selectedPhotoMimeType = match[1];
+        selectedPhotoBase64 = match[2];
+        el.selectedImagePreview.src = dataUrl;
+        el.selectedImageArea.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderDraftRows() {
+      el.draftRowsContainer.innerHTML = '';
+      draftCards.forEach((item, index) => {
+        const cardBox = document.createElement('div');
+        cardBox.className = 'p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2.5';
+
+        const topBar = document.createElement('div');
+        topBar.className = 'flex items-center justify-between';
+
+        const badge = document.createElement('span');
+        badge.className = 'text-xs font-extrabold text-brand-700';
+        badge.textContent = `問題・カード #${index + 1}`;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'text-xs font-semibold text-rose-600 hover:text-rose-700';
+        removeBtn.textContent = '削除';
+        removeBtn.addEventListener('click', () => {
+          draftCards.splice(index, 1);
+          renderDraftRows();
+        });
+
+        topBar.appendChild(badge);
+        topBar.appendChild(removeBtn);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2.5';
+
+        // 表面（問題・単語）
+        const frontInput = document.createElement('input');
+        frontInput.type = 'text';
+        frontInput.placeholder = '表面（問題・単語）';
+        frontInput.value = item.front || '';
+        frontInput.className = 'bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900';
+        frontInput.addEventListener('input', (e) => {
+          draftCards[index].front = e.target.value;
+        });
+
+        // カタカナ読み仮名
+        const readingInput = document.createElement('input');
+        readingInput.type = 'text';
+        readingInput.placeholder = 'カタカナ読み仮名';
+        readingInput.value = item.reading || '';
+        readingInput.className = 'bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-brand-700';
+        readingInput.addEventListener('input', (e) => {
+          draftCards[index].reading = e.target.value;
+        });
+
+        // 裏面（答え・意味）
+        const backInput = document.createElement('input');
+        backInput.type = 'text';
+        backInput.placeholder = '裏面（答え・意味）';
+        backInput.value = item.back || '';
+        backInput.className = 'bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900';
+        backInput.addEventListener('input', (e) => {
+          draftCards[index].back = e.target.value;
+        });
+
+        grid.appendChild(frontInput);
+        grid.appendChild(readingInput);
+        grid.appendChild(backInput);
+
+        const noteInput = document.createElement('input');
+        noteInput.type = 'text';
+        noteInput.placeholder = '補足・覚え方メモ（任意）';
+        noteInput.value = item.note || '';
+        noteInput.className = 'w-full bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-600';
+        noteInput.addEventListener('input', (e) => {
+          draftCards[index].note = e.target.value;
+        });
+
+        cardBox.appendChild(topBar);
+        cardBox.appendChild(grid);
+        cardBox.appendChild(noteInput);
+        el.draftRowsContainer.appendChild(cardBox);
+      });
+
+      if (draftCards.length > 0) {
+        el.extractedDraftSection.classList.remove('hidden');
+      } else {
+        el.extractedDraftSection.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 1日1回ノルマ・通知リマインダー・ロック管理
+    // =========================================================================
+    function renderQuotaAndLockStatus() {
+      const today = getTodayDateString();
+      if (state.dailyProgress.date !== today) {
+        state.dailyProgress = {
+          date: today,
+          reviewedCount: 0,
+          completedToday: false,
+          lastNotifiedSlotKey: '',
+        };
+        saveState();
+      }
+
+      const goal = Math.max(1, Number(state.settings.dailyQuotaGoal) || 3);
+      const count = state.dailyProgress.reviewedCount;
+      const done = state.dailyProgress.completedToday || count >= goal;
+
+      el.dailyQuotaCountText.textContent = `${Math.min(count, goal)}/${goal}`;
+      el.lockProgressText.textContent = `${Math.min(count, goal)} / ${goal} 枚`;
+      el.lockScheduleText.textContent = `${state.settings.reminderTime}〜（${
+        state.settings.repeatEvery10Min ? '10分おき通知' : '1回通知'
+      }）`;
+
+      if (done) {
+        el.quotaStatusBadge.textContent = '今日のノルマ達成 ✓';
+        el.quotaStatusBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 shrink-0';
+        el.dailyLockOverlay.classList.add('hidden');
+      } else {
+        el.quotaStatusBadge.textContent = '今日のノルマ未達成';
+        el.quotaStatusBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 shrink-0';
+        if (state.settings.lockUntilQuota) {
+          el.dailyLockOverlay.classList.remove('hidden');
+        } else {
+          el.dailyLockOverlay.classList.add('hidden');
+        }
+      }
+
+      el.reminderStatusSummary.textContent = `通知リマインダー：${state.settings.reminderTime}開始 / ${
+        state.settings.repeatEvery10Min ? '10分おき' : '指定時刻のみ'
+      }`;
+      el.reminderDot.className = done ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-amber-500';
+    }
+
+    function sendStudyReminderNotification(isTest = false) {
+      const title = isTest
+        ? 'SnapCard 勉強通知テスト'
+        : '今日の勉強ノルマの時間です！';
+      const body = isTest
+        ? '指定時刻になると、達成するまで10分おきに通知リマインダーが届きます。'
+        : `まだ本日のノルマ（${state.settings.dailyQuotaGoal}枚）が完了していません。1分だけ単語帳を開きましょう！`;
+
+      showToast(`${title} ${body}`);
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(title, {
+            body,
+            tag: 'snapcard-daily-reminder',
+          });
+        } catch (err) {
+          console.debug('通知表示エラー:', err);
+        }
+      }
+    }
+
+    function checkReminderScheduleTick() {
+      const today = getTodayDateString();
+      if (state.dailyProgress.date !== today) {
+        renderQuotaAndLockStatus();
+      }
+
+      const goal = Math.max(1, Number(state.settings.dailyQuotaGoal) || 3);
+      const done = state.dailyProgress.completedToday || state.dailyProgress.reviewedCount >= goal;
+
+      if (done) {
+        el.nextReminderCountdown.textContent = '（本日のノルマ達成済み・通知停止中）';
+        return;
+      }
+
+      const now = new Date();
+      const [targetH, targetM] = (state.settings.reminderTime || '21:00').split(':').map(Number);
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+      const targetMinutes = (Number.isFinite(targetH) ? targetH : 21) * 60 + (Number.isFinite(targetM) ? targetM : 0);
+
+      if (nowMinutes < targetMinutes) {
+        const diffMin = targetMinutes - nowMinutes;
+        el.nextReminderCountdown.textContent = `（通知開始まであと約${diffMin}分）`;
+        return;
+      }
+
+      // 指定時刻以降：10分おきのスロットを計算
+      const diffSinceStart = nowMinutes - targetMinutes;
+      const slotIndex = state.settings.repeatEvery10Min ? Math.floor(diffSinceStart / 10) : 0;
+      const nextSlotMinutes = targetMinutes + (state.settings.repeatEvery10Min ? (slotIndex + 1) * 10 : 0);
+      const minsToNext = Math.max(1, nextSlotMinutes - nowMinutes);
+
+      el.nextReminderCountdown.textContent = state.settings.repeatEvery10Min
+        ? `（次の10分通知まであと約${minsToNext}分）`
+        : '（指定時刻を過ぎています）';
+
+      const slotKey = `${today}_${slotIndex}`;
+      if (state.dailyProgress.lastNotifiedSlotKey !== slotKey) {
+        if (state.settings.repeatEvery10Min || diffSinceStart < 10) {
+          state.dailyProgress.lastNotifiedSlotKey = slotKey;
+          saveState();
+          sendStudyReminderNotification(false);
+        }
+      }
+    }
+
+    function updateNotifPermissionLabel() {
+      if (!('Notification' in window)) {
+        el.notifPermissionText.textContent = 'このブラウザは通知APIに非対応です（画面内通知を使用）';
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        el.notifPermissionText.textContent = '許可済み（通知を送信できます）';
+      } else if (Notification.permission === 'denied') {
+        el.notifPermissionText.textContent = 'ブロック中（ブラウザ設定またはiPhone設定から許可してください）';
+      } else {
+        el.notifPermissionText.textContent = '未許可（「通知を許可する」を押してください）';
+      }
+    }
+
+    // =========================================================================
+    // タブ切替＆イベントリスナー登録
+    // =========================================================================
+    function switchTab(tabName) {
+      if (tabName === 'capture') {
+        el.studyView.classList.add('hidden');
+        el.captureView.classList.remove('hidden');
+        el.tabCaptureBtn.className =
+          'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-brand-700 shadow-xs flex items-center gap-1';
+        el.tabStudyBtn.className =
+          'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+      } else {
+        el.captureView.classList.add('hidden');
+        el.studyView.classList.remove('hidden');
+        el.tabStudyBtn.className =
+          'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-brand-700 shadow-xs';
+        el.tabCaptureBtn.className =
+          'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1';
+        renderStudyView();
+      }
+    }
+
+    function bindEvents() {
+      el.tabStudyBtn.addEventListener('click', () => switchTab('study'));
+      el.tabCaptureBtn.addEventListener('click', () => switchTab('capture'));
+
+      // ロック画面ボタン
+      el.startStudyFromLockBtn.addEventListener('click', () => {
+        el.dailyLockOverlay.classList.add('hidden');
+        switchTab('study');
+        showToast('カードを1枚めくって今日のノルマを進めましょう！');
+      });
+
+      el.openReminderFromLockBtn.addEventListener('click', () => {
+        el.dailyLockOverlay.classList.add('hidden');
+        openReminderModal();
+      });
+
+      el.completeQuotaTodayBtn.addEventListener('click', () => {
+        state.dailyProgress.completedToday = true;
+        state.dailyProgress.reviewedCount = Math.max(
+          state.dailyProgress.reviewedCount,
+          state.settings.dailyQuotaGoal
+        );
+        saveState();
+        renderQuotaAndLockStatus();
+        showToast('今日のノルマを達成扱いにしました！');
+      });
+
+      // デッキ＆反転＆カード操作
+      el.deckSelect.addEventListener('change', (e) => {
+        state.activeDeckId = e.target.value;
+        state.currentCardIndex = 0;
+        state.isFlipped = false;
+        saveState();
+        renderStudyView();
+      });
+
+      el.toggleReverseBtn.addEventListener('click', () => {
+        state.reverseSides = !state.reverseSides;
+        state.isFlipped = false;
+        saveState();
+        renderStudyView();
+        showToast(
+          state.reverseSides
+            ? '表裏反転ON：裏面（答え）が表に出ます'
+            : '表裏反転OFF：表面（問題・単語）が表に出ます'
+        );
+      });
+
+      el.flashcardWrapper.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        flipCurrentCard();
+      });
+
+      el.flashcardWrapper.addEventListener('keydown', (e) => {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          flipCurrentCard();
+        } else if (e.key === 'ArrowRight') {
+          goToNextCard();
+        } else if (e.key === 'ArrowLeft') {
+          goToPrevCard();
+        }
+      });
+
+      // タッチスワイプで次へ・前へ
+      let touchStartX = 0;
+      el.flashcardWrapper.addEventListener(
+        'touchstart',
+        (e) => {
+          touchStartX = e.changedTouches[0].clientX;
+        },
+        { passive: true }
+      );
+      el.flashcardWrapper.addEventListener(
+        'touchend',
+        (e) => {
+          const touchEndX = e.changedTouches[0].clientX;
+          const deltaX = touchEndX - touchStartX;
+          if (Math.abs(deltaX) > 55) {
+            if (deltaX < 0) {
+              goToNextCard();
+            } else {
+              goToPrevCard();
+            }
+          }
+        },
+        { passive: true }
+      );
+
+      el.flipCardBtn.addEventListener('click', flipCurrentCard);
+      el.nextCardBtn.addEventListener('click', goToNextCard);
+      el.prevCardBtn.addEventListener('click', goToPrevCard);
+
+      el.addCardManualBtn.addEventListener('click', () => openCardModal(null));
+      el.editCurrentCardBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const deck = getActiveDeck();
+        if (deck && deck.cards[state.currentCardIndex]) {
+          openCardModal(deck.cards[state.currentCardIndex].id);
+        }
+      });
+      el.editCurrentCardBackBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const deck = getActiveDeck();
+        if (deck && deck.cards[state.currentCardIndex]) {
+          openCardModal(deck.cards[state.currentCardIndex].id);
+        }
+      });
+
+      // カード編集モーダル操作
+      el.closeCardModalBtn.addEventListener('click', closeCardModal);
+      el.cancelCardModalBtn.addEventListener('click', closeCardModal);
+
+      el.autoReadingModalBtn.addEventListener('click', async () => {
+        const frontVal = el.modalFrontInput.value.trim();
+        if (!frontVal) {
+          showToast('先に表面の単語や問題文を入力してください');
+          return;
+        }
+        el.autoReadingModalBtn.disabled = true;
+        el.autoReadingModalBtn.textContent = '生成中...';
+        try {
+          const reading = await generateKatakanaReading(frontVal, el.modalBackInput.value.trim());
+          el.modalReadingInput.value = reading;
+          showToast('カタカナ読み仮名を生成しました');
+        } catch (err) {
+          console.error(err);
+          showToast('読み仮名の生成に失敗しました');
+        } finally {
+          el.autoReadingModalBtn.disabled = false;
+          el.autoReadingModalBtn.textContent = 'AIで読み仮名を自動生成';
+        }
+      });
+
+      el.autoAnswerModalBtn.addEventListener('click', async () => {
+        const frontVal = el.modalFrontInput.value.trim();
+        if (!frontVal) {
+          showToast('先に問題や単語を入力してください');
+          return;
+        }
+        el.autoAnswerModalBtn.disabled = true;
+        el.autoAnswerModalBtn.textContent = '判断中...';
+        try {
+          const answer = await generateAnswerForFront(frontVal, el.modalReadingInput.value.trim());
+          el.modalBackInput.value = answer;
+          showToast('AIが答えを自動判断しました');
+        } catch (err) {
+          console.error(err);
+          showToast('答えの自動判断に失敗しました');
+        } finally {
+          el.autoAnswerModalBtn.disabled = false;
+          el.autoAnswerModalBtn.textContent = 'AIで答えを自動判断';
+        }
+      });
+
+      el.saveCardModalBtn.addEventListener('click', async () => {
+        const frontVal = el.modalFrontInput.value.trim();
+        let readingVal = el.modalReadingInput.value.trim();
+        let backVal = el.modalBackInput.value.trim();
+        const noteVal = el.modalNoteInput.value.trim();
+
+        if (!frontVal && !backVal) {
+          showToast('表面または裏面を入力してください');
+          return;
+        }
+
+        // 空欄があれば自動で読み仮名・答えを補完
+        if (frontVal && !readingVal) {
+          try {
+            readingVal = await generateKatakanaReading(frontVal, backVal);
+          } catch (err) {
+            console.debug(err);
+          }
+        }
+        if (frontVal && !backVal) {
+          try {
+            backVal = await generateAnswerForFront(frontVal, readingVal);
+          } catch (err) {
+            console.debug(err);
+          }
+        }
+
+        const deck = getActiveDeck();
+        if (editingCardId) {
+          const idx = deck.cards.findIndex((c) => c.id === editingCardId);
+          if (idx !== -1) {
+            deck.cards[idx] = {
+              ...deck.cards[idx],
+              front: frontVal,
+              reading: readingVal,
+              back: backVal,
+              note: noteVal,
+            };
+          }
+          showToast('カードを更新しました');
+        } else {
+          deck.cards.push({
+            id: `card-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            front: frontVal,
+            reading: readingVal,
+            back: backVal,
+            note: noteVal,
+            reviewed: false,
+          });
+          state.currentCardIndex = deck.cards.length - 1;
+          state.isFlipped = false;
+          showToast('カードを追加しました');
+        }
+
+        saveState();
+        closeCardModal();
+        renderStudyView();
+      });
+
+      el.deleteSingleCardBtn.addEventListener('click', () => {
+        if (!editingCardId) return;
+        const deck = getActiveDeck();
+        deck.cards = deck.cards.filter((c) => c.id !== editingCardId);
+        if (state.currentCardIndex >= deck.cards.length) {
+          state.currentCardIndex = Math.max(0, deck.cards.length - 1);
+        }
+        state.isFlipped = false;
+        saveState();
+        closeCardModal();
+        renderStudyView();
+        showToast('カードを削除しました');
+      });
+
+      // 写真選択＆AI抽出
+      el.cameraFileInput.addEventListener('change', (e) => {
+        handlePhotoFileSelected(e.target.files?.[0]);
+      });
+      el.galleryFileInput.addEventListener('change', (e) => {
+        handlePhotoFileSelected(e.target.files?.[0]);
+      });
+
+      el.clearPhotoBtn.addEventListener('click', () => {
+        selectedPhotoBase64 = '';
+        el.selectedImagePreview.src = '';
+        el.cameraFileInput.value = '';
+        el.galleryFileInput.value = '';
+        el.selectedImageArea.classList.add('hidden');
+      });
+
+      el.extractFromPhotoBtn.addEventListener('click', async () => {
+        if (!selectedPhotoBase64 || isExtractingPhoto) return;
+        isExtractingPhoto = true;
+        el.extractFromPhotoBtn.disabled = true;
+        el.extractBtnLabel.textContent = 'AIで読み取り・答え判断中...';
+
+        try {
+          const cards = await extractCardsFromImage(
+            selectedPhotoBase64,
+            selectedPhotoMimeType,
+            el.autoSolveMissingAnswerCheckbox.checked
+          );
+          if (cards.length === 0) {
+            showToast('カードを抽出できませんでした。別の写真や手入力をお試しください');
+          } else {
+            draftCards = cards;
+            renderDraftRows();
+            showToast(`${cards.length}枚の一問一答カードを作成しました！`);
+          }
+        } catch (err) {
+          console.error('写真抽出エラー:', err);
+          showToast('写真の読み取りに失敗しました。通信状況を確認して再度お試しください');
+        } finally {
+          isExtractingPhoto = false;
+          el.extractFromPhotoBtn.disabled = false;
+          el.extractBtnLabel.textContent = 'AIで一問一答＆読み仮名を作成';
+        }
+      });
+
+      el.addDraftRowBtn.addEventListener('click', () => {
+        draftCards.push({ front: '', reading: '', back: '', note: '' });
+        renderDraftRows();
+      });
+
+      el.discardDraftBtn.addEventListener('click', () => {
+        draftCards = [];
+        renderDraftRows();
+      });
+
+      el.saveDraftToDeckBtn.addEventListener('click', () => {
+        const validCards = draftCards
+          .map((c) => ({
+            id: `card-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            front: (c.front || '').trim(),
+            reading: (c.reading || '').trim(),
+            back: (c.back || '').trim(),
+            note: (c.note || '').trim(),
+            reviewed: false,
+          }))
+          .filter((c) => c.front || c.back);
+
+        if (validCards.length === 0) {
+          showToast('保存できるカード内容がありません');
+          return;
+        }
+
+        const customDeckName = el.newDeckNameInput.value.trim();
+        if (customDeckName) {
+          const newDeck = {
+            id: `deck-${Date.now()}`,
+            name: customDeckName,
+            cards: validCards,
+          };
+          state.decks.unshift(newDeck);
+          state.activeDeckId = newDeck.id;
+          state.currentCardIndex = 0;
+        } else {
+          const currentDeck = getActiveDeck();
+          const startIdx = currentDeck.cards.length;
+          currentDeck.cards.push(...validCards);
+          state.currentCardIndex = startIdx;
+        }
+
+        state.isFlipped = false;
+        draftCards = [];
+        el.newDeckNameInput.value = '';
+        renderDraftRows();
+        saveState();
+        switchTab('study');
+        showToast(`${validCards.length}枚のカードを単語帳に保存しました！`);
+      });
+
+      // 通知設定モーダル
+      function openReminderModal() {
+        el.reminderTimeInput.value = state.settings.reminderTime || '21:00';
+        el.dailyQuotaGoalInput.value = state.settings.dailyQuotaGoal || 3;
+        el.repeatEvery10MinCheckbox.checked = Boolean(state.settings.repeatEvery10Min);
+        el.lockUntilQuotaCheckbox.checked = Boolean(state.settings.lockUntilQuota);
+        updateNotifPermissionLabel();
+        el.reminderModal.classList.remove('hidden');
+      }
+
+      function closeReminderModal() {
+        el.reminderModal.classList.add('hidden');
+      }
+
+      el.openReminderModalBtn.addEventListener('click', openReminderModal);
+      el.closeReminderModalBtn.addEventListener('click', closeReminderModal);
+      el.cancelReminderModalBtn.addEventListener('click', closeReminderModal);
+
+      el.requestNotifPermBtn.addEventListener('click', async () => {
+        if (!('Notification' in window)) {
+          showToast('この環境ではブラウザ通知が使えません');
+          return;
+        }
+        try {
+          const perm = await Notification.requestPermission();
+          updateNotifPermissionLabel();
+          showToast(
+            perm === 'granted'
+              ? '通知が許可されました！'
+              : '通知の許可状態が更新されました'
+          );
+        } catch (err) {
+          console.error(err);
+          showToast('通知許可のリクエストに失敗しました');
+        }
+      });
+
+      el.saveReminderSettingsBtn.addEventListener('click', () => {
+        state.settings.reminderTime = el.reminderTimeInput.value || '21:00';
+        state.settings.dailyQuotaGoal = Math.max(1, Math.min(50, Number(el.dailyQuotaGoalInput.value) || 3));
+        state.settings.repeatEvery10Min = el.repeatEvery10MinCheckbox.checked;
+        state.settings.lockUntilQuota = el.lockUntilQuotaCheckbox.checked;
+        state.dailyProgress.lastNotifiedSlotKey = '';
+        if (state.dailyProgress.reviewedCount < state.settings.dailyQuotaGoal) {
+          state.dailyProgress.completedToday = false;
+        }
+        saveState();
+        closeReminderModal();
+        renderQuotaAndLockStatus();
+        checkReminderScheduleTick();
+        showToast('通知・ノルマ設定を保存しました');
+      });
+
+      el.testNotifyNowBtn.addEventListener('click', () => {
+        sendStudyReminderNotification(true);
+      });
+
+      el.openLockPreviewBtn.addEventListener('click', () => {
+        el.dailyLockOverlay.classList.remove('hidden');
+      });
+
+      // シェアモーダル
+      function openShareModal() {
+        el.shareUrlInput.value = window.location.href || '';
+        el.shareModal.classList.remove('hidden');
+      }
+
+      function closeShareModal() {
+        el.shareModal.classList.add('hidden');
+      }
+
+      el.openShareModalBtn.addEventListener('click', openShareModal);
+      el.closeShareModalBtn.addEventListener('click', closeShareModal);
+      el.doneShareModalBtn.addEventListener('click', closeShareModal);
+
+      const blobWarningEl = document.getElementById('blobUrlWarningText');
+      if (blobWarningEl) {
+        function syncShareUrlWarning() {
+          const currentHref = window.location.href || '';
+          el.shareUrlInput.value = currentHref;
+          if (currentHref.startsWith('blob:')) {
+            blobWarningEl.classList.remove('hidden');
+          } else {
+            blobWarningEl.classList.add('hidden');
+          }
+        }
+        el.openShareModalBtn.addEventListener('click', syncShareUrlWarning);
+      }
+
+      el.copyShareUrlBtn.addEventListener('click', () => {
+        const textToCopy = el.shareUrlInput.value;
+        if (!textToCopy) {
+          showToast('コピーできるURLがありません');
+          return;
+        }
+        el.shareUrlInput.select();
+        el.shareUrlInput.setSelectionRange(0, textToCopy.length);
+        try {
+          document.execCommand('copy');
+          showToast('リンクをコピーしました！LINEなどで送れます');
+        } catch (err) {
+          console.error(err);
+          showToast('URLを選択したので長押しからコピーしてください');
+        }
+      });
+    }
+
+    // =========================================================================
+    // 初期化＆定期チェック開始
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      renderStudyView();
+      renderQuotaAndLockStatus();
+      checkReminderScheduleTick();
+      setInterval(checkReminderScheduleTick, 30000);
+    });
+  </script>
