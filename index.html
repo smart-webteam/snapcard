@@ -195,22 +195,24 @@
   <!-- メインコンテンツ -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-6">
     <!-- ==================== 学習ビュー ==================== -->
-    <section id="studyView" class="space-y-5">
-      <!-- メイン操作バー：カテゴリー選択・表裏反転の真下にカードを配置 -->
-      <div class="bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-5 shadow-xs space-y-3.5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <!-- 一番大きく押しやすいカテゴリー選択＆単語帳選択・作成・カード追加 -->
-          <div class="flex items-center gap-2.5 flex-wrap flex-1">
+    <section id="studyView" class="space-y-4">
+      <!-- メイン操作バー：カテゴリー選択・単語帳作成・カード追加・表裏反転の真下にカードを配置 -->
+      <div class="bg-white border border-slate-200/90 rounded-3xl p-3.5 sm:p-5 shadow-xs space-y-2.5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+          <!-- 左側：カテゴリー選択（一番大）、単語帳作成＆カード追加（大・中大）、カテゴリー移動（極小） -->
+          <div class="flex items-center gap-2 flex-wrap flex-1">
+            <!-- 1. 一番大きいカテゴリー選択 -->
             <div class="flex items-center gap-2 flex-1 min-w-[200px] sm:max-w-xs">
-              <label for="categoryFilterSelect" class="text-xs sm:text-sm font-extrabold text-slate-700 shrink-0">
+              <label for="categoryFilterSelect" class="text-sm sm:text-base font-extrabold text-slate-800 shrink-0">
                 カテゴリー
               </label>
               <select
                 id="categoryFilterSelect"
-                class="w-full bg-brand-50/70 border-2 border-brand-200 rounded-2xl px-3.5 py-3 text-sm sm:text-base font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                class="w-full bg-brand-50 border-2 border-brand-300 rounded-2xl px-4 py-3 text-base sm:text-lg font-extrabold text-slate-900 shadow-xs focus:outline-none focus:ring-2 focus:ring-brand-500"
               ></select>
             </div>
 
+            <!-- 2. 大きい「単語帳作成」ボタン -->
             <button
               id="createDeckBtn"
               type="button"
@@ -220,76 +222,55 @@
               <span>＋ 単語帳作成</span>
             </button>
 
+            <!-- 3. 2番目に大きい「カード追加」ボタン -->
             <button
               id="addCardManualBtn"
               type="button"
-              class="px-3.5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs transition flex items-center gap-1"
+              class="px-3.5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-xs transition flex items-center gap-1.5"
               title="今の単語帳にカードを1枚追加します"
             >
               <span>＋ カード追加</span>
             </button>
-          </div>
 
-          <!-- 表裏反転ボタン -->
-          <div class="flex items-center justify-between sm:justify-end gap-2">
-            <button
-              id="toggleReverseBtn"
-              type="button"
-              class="px-4 py-3 rounded-2xl border-2 border-slate-300 bg-slate-50 hover:bg-slate-100 text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-2 transition"
-            >
-              <svg class="w-5 h-5 text-brand-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-              </svg>
-              <span id="reverseModeLabel">表裏反転：OFF（表→裏）</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 中項目・小項目（単語帳・サブ分類・カテゴリー管理・小さなカテゴリー移動＆今日のノルマ） -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold">
-              中項目：単語帳
-            </span>
-            <select
-              id="deckSelect"
-              class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
-            ></select>
-
-            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold ml-1">
-              小項目：範囲・整理
-            </span>
-            <button
-              id="manageCategoryBtn"
-              type="button"
-              class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition"
-            >
-              追加・編集・組み直し
-            </button>
-
+            <!-- 4. 一番小さい「カテゴリー移動」ボタン -->
             <button
               id="moveDeckCategoryQuickBtn"
               type="button"
-              class="px-1.5 py-0.5 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-400 text-[10px] font-normal transition"
+              class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-400 text-[10px] font-normal transition"
               title="今開いている単語帳のカテゴリーを変更・組み直し"
             >
               カテゴリー移動
             </button>
           </div>
 
-          <button
-            id="openLockPreviewBtn"
-            type="button"
-            class="px-1.5 py-0.5 rounded-md bg-slate-50 hover:bg-slate-100 text-slate-400 text-[10px] font-normal transition"
-            title="今日のノルマ・ロック状況を確認"
-          >
-            今日のノルマ <span id="dailyQuotaCountText">0/3</span>
-          </button>
+          <!-- 右側：大きい「表裏反転」ボタン＋一番小さい「今日のノルマ」 -->
+          <div class="flex items-center justify-between lg:justify-end gap-2">
+            <button
+              id="toggleReverseBtn"
+              type="button"
+              class="px-4 py-3 rounded-2xl border-2 border-brand-300 bg-brand-50/70 hover:bg-brand-100/70 text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2 shadow-xs transition"
+            >
+              <svg class="w-5 h-5 text-brand-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+              </svg>
+              <span id="reverseModeLabel">表裏反転：OFF（表→裏）</span>
+            </button>
+
+            <!-- 一番小さい「今日のノルマ」 -->
+            <button
+              id="openLockPreviewBtn"
+              type="button"
+              class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-400 text-[10px] font-normal transition shrink-0"
+              title="今日のノルマ・ロック状況を確認"
+            >
+              今日のノルマ <span id="dailyQuotaCountText">0/3</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- 一番肝心のフラッシュカード表示エリア（カテゴリー選択・表裏反転の真下） -->
-      <div id="cardStageArea" class="space-y-4">
+      <!-- 一番肝心のフラッシュカード表示エリア（操作バーの真下） -->
+      <div id="cardStageArea" class="space-y-3">
         <div class="flex items-center justify-between px-1 text-xs text-slate-500 font-medium">
           <span id="cardCounterText">カード 1 / 1</span>
           <span>タップで裏返す / 左右スワイプで次へ</span>
@@ -303,7 +284,7 @@
           tabindex="0"
           aria-label="カードをタップして裏返す"
         >
-          <div id="flashcardInner" class="card-inner preserve-3d relative min-h-[290px] sm:min-h-[330px] w-full">
+          <div id="flashcardInner" class="card-inner preserve-3d relative min-h-[260px] sm:min-h-[320px] w-full">
             <!-- カードの表面（通常は表、反転モード時は裏が表示される） -->
             <div class="backface-hidden absolute inset-0 bg-white border-2 border-slate-200/90 hover:border-brand-300 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col justify-between">
               <div class="flex items-center justify-between gap-2">
@@ -410,13 +391,13 @@
 
       <!-- 画面下部：中項目・小項目の整理＆通知ステータス・登録カード一覧 -->
       <div class="bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-6 shadow-xs space-y-5">
-        <!-- 中項目・小項目クイック操作エリア -->
-        <div class="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-3.5 space-y-2.5">
+        <!-- 画面下部に配置する中項目・小項目メニュー -->
+        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="text-xs font-extrabold text-slate-700">
+            <span class="text-xs font-extrabold text-slate-800">
               中項目・小項目メニュー
             </span>
-            <div class="flex items-center gap-2 text-xs text-slate-500">
+            <div class="flex items-center gap-2 text-xs text-slate-500 flex-wrap">
               <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
                 <span id="reminderDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
                 <span id="reminderStatusSummary">通知リマインダー：21:00開始 / 10分おき</span>
@@ -432,21 +413,43 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-2 flex-wrap">
-            <button
-              id="bottomMidTopicBtn"
-              type="button"
-              class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-bold transition"
-            >
-              中項目：単語帳を選ぶ・作る
-            </button>
-            <button
-              id="bottomSubTopicBtn"
-              type="button"
-              class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition"
-            >
-              小項目：カテゴリー編集・組み直し
-            </button>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-wrap">
+            <div class="flex items-center gap-2 flex-1 min-w-0">
+              <span class="px-2.5 py-1 rounded-lg bg-brand-100 text-brand-800 text-xs font-bold shrink-0">
+                中項目：単語帳
+              </span>
+              <select
+                id="deckSelect"
+                class="flex-1 min-w-0 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              ></select>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 text-slate-700 text-xs font-bold shrink-0">
+                小項目：範囲・整理
+              </span>
+              <button
+                id="manageCategoryBtn"
+                type="button"
+                class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold transition"
+              >
+                追加・編集・組み直し
+              </button>
+              <button
+                id="bottomMidTopicBtn"
+                type="button"
+                class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition"
+              >
+                単語帳一覧へ
+              </button>
+              <button
+                id="bottomSubTopicBtn"
+                type="button"
+                class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition"
+              >
+                範囲を組み直す
+              </button>
+            </div>
           </div>
         </div>
 
