@@ -67,6 +67,37 @@
       transform: rotateY(180deg);
     }
 
+    /* カード横スライドアニメーション */
+    .slide-anim {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+    @keyframes slideInFromRight {
+      0% {
+        transform: translateX(70%) rotate(4deg);
+        opacity: 0.25;
+      }
+      100% {
+        transform: translateX(0) rotate(0deg);
+        opacity: 1;
+      }
+    }
+    @keyframes slideInFromLeft {
+      0% {
+        transform: translateX(-70%) rotate(-4deg);
+        opacity: 0.25;
+      }
+      100% {
+        transform: translateX(0) rotate(0deg);
+        opacity: 1;
+      }
+    }
+    .slide-in-right {
+      animation: slideInFromRight 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide-in-left {
+      animation: slideInFromLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     /* ポップな立体ボタン */
     .pop-btn {
       transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
@@ -748,6 +779,9 @@
       let selectedImageDataUrl = '';
       let reminderIntervalId = null;
       let touchStartX = 0;
+      let touchCurrentX = 0;
+      let isSwipingCard = false;
+      let isCardTransitioning = false;
 
       const el = {
         toast: document.getElementById('toast'),
@@ -1085,6 +1119,38 @@
         }
         saveState();
         renderStudyView();
+      }
+
+      function slideToCard(delta) {
+        const deck = getActiveDeck();
+        if (!deck || deck.cards.length === 0 || isCardTransitioning) return;
+
+        isCardTransitioning = true;
+        // delta > 0 は「次へ（左へスライドアウト→右からスライドイン）」
+        // delta < 0 は「前へ（右へスライドアウト→左からスライドイン）」
+        const outX = delta > 0 ? '-85%' : '85%';
+        const outRotate = delta > 0 ? '-6deg' : '6deg';
+        const inClass = delta > 0 ? 'slide-in-right' : 'slide-in-left';
+
+        el.flashcardStage.classList.add('slide-anim');
+        el.flashcardStage.style.transform = `translateX(${outX}) rotate(${outRotate})`;
+        el.flashcardStage.style.opacity = '0.2';
+
+        setTimeout(() => {
+          moveCard(delta);
+          el.flashcardStage.classList.remove('slide-anim');
+          el.flashcardStage.style.transform = '';
+          el.flashcardStage.style.opacity = '';
+
+          el.flashcardStage.classList.remove('slide-in-left', 'slide-in-right');
+          void el.flashcardStage.offsetWidth;
+          el.flashcardStage.classList.add(inClass);
+
+          setTimeout(() => {
+            el.flashcardStage.classList.remove('slide-in-left', 'slide-in-right');
+            isCardTransitioning = false;
+          }, 290);
+        }, 190);
       }
 
       function openCardModal(indexToEdit = null) {
@@ -1593,22 +1659,46 @@
         });
 
         el.flashcardStage.addEventListener('click', toggleFlipCard);
-        el.prevCardBtn.addEventListener('click', () => moveCard(-1));
-        el.nextCardBtn.addEventListener('click', () => moveCard(1));
+        el.prevCardBtn.addEventListener('click', () => slideToCard(-1));
+        el.nextCardBtn.addEventListener('click', () => slideToCard(1));
 
-        // スワイプ対応
+        // スワイプ中にカードを横へ追従させ、離した方向にスライド切り替え
         el.flashcardStage.addEventListener('touchstart', (e) => {
+          if (isCardTransitioning) return;
           if (e.touches && e.touches.length > 0) {
             touchStartX = e.touches[0].clientX;
+            touchCurrentX = touchStartX;
+            isSwipingCard = true;
+            el.flashcardStage.classList.remove('slide-anim', 'slide-in-left', 'slide-in-right');
+          }
+        }, { passive: true });
+
+        el.flashcardStage.addEventListener('touchmove', (e) => {
+          if (!isSwipingCard || isCardTransitioning) return;
+          if (e.touches && e.touches.length > 0) {
+            touchCurrentX = e.touches[0].clientX;
+            const diffX = touchCurrentX - touchStartX;
+            const rotateDeg = Math.max(-7, Math.min(7, diffX * 0.04));
+            el.flashcardStage.style.transform = `translateX(${diffX}px) rotate(${rotateDeg}deg)`;
           }
         }, { passive: true });
 
         el.flashcardStage.addEventListener('touchend', (e) => {
-          if (!e.changedTouches || e.changedTouches.length === 0) return;
-          const diffX = e.changedTouches[0].clientX - touchStartX;
-          if (Math.abs(diffX) > 45) {
-            if (diffX < 0) moveCard(1);
-            else moveCard(-1);
+          if (!isSwipingCard) return;
+          isSwipingCard = false;
+
+          const endX = (e.changedTouches && e.changedTouches.length > 0)
+            ? e.changedTouches[0].clientX
+            : touchCurrentX;
+          const diffX = endX - touchStartX;
+
+          if (Math.abs(diffX) > 50 && !isCardTransitioning) {
+            // 左スワイプ（diffX < 0）で次へ、右スワイプ（diffX > 0）で前へ
+            slideToCard(diffX < 0 ? 1 : -1);
+          } else {
+            el.flashcardStage.classList.add('slide-anim');
+            el.flashcardStage.style.transform = '';
+            el.flashcardStage.style.opacity = '';
           }
         }, { passive: true });
 
