@@ -403,12 +403,12 @@
         <!-- 前へ / 裏返す / 次へ ボタン -->
         <div class="grid grid-cols-12 gap-2 pt-1">
           <button id="prevCardBtn" type="button" class="pop-btn col-span-3 py-3 px-2 rounded-2xl bg-white hover:bg-pink-50 border-2 border-pink-100 text-slate-700 font-black text-xs sm:text-sm shadow-[0_3px_0_#fbcfe8]">
+        <!-- 前へ / 次へ ボタン -->
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <button id="prevCardBtn" type="button" class="pop-btn py-3.5 px-4 rounded-2xl bg-white hover:bg-pink-50 border-2 border-pink-100 text-slate-700 font-black text-sm sm:text-base shadow-[0_3px_0_#fbcfe8]">
             ← 前へ
           </button>
-          <button id="flipCardBtn" type="button" class="pop-btn col-span-6 py-3 px-4 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-black text-sm sm:text-base shadow-[0_4px_0_#be185d]">
-            裏返す / 表に戻す
-          </button>
-          <button id="nextCardBtn" type="button" class="pop-btn col-span-3 py-3 px-2 rounded-2xl bg-white hover:bg-pink-50 border-2 border-pink-100 text-slate-700 font-black text-xs sm:text-sm shadow-[0_3px_0_#fbcfe8]">
+          <button id="nextCardBtn" type="button" class="pop-btn py-3.5 px-4 rounded-2xl bg-white hover:bg-pink-50 border-2 border-pink-100 text-slate-700 font-black text-sm sm:text-base shadow-[0_3px_0_#fbcfe8]">
             次へ →
           </button>
         </div>
@@ -781,7 +781,6 @@
         editCurrentCardFrontBtn: document.getElementById('editCurrentCardFrontBtn'),
         editCurrentCardBackBtn: document.getElementById('editCurrentCardBackBtn'),
         prevCardBtn: document.getElementById('prevCardBtn'),
-        flipCardBtn: document.getElementById('flipCardBtn'),
         nextCardBtn: document.getElementById('nextCardBtn'),
         // 下部 中項目・小項目
         deckSelect: document.getElementById('deckSelect'),
@@ -1594,7 +1593,6 @@
         });
 
         el.flashcardStage.addEventListener('click', toggleFlipCard);
-        el.flipCardBtn.addEventListener('click', toggleFlipCard);
         el.prevCardBtn.addEventListener('click', () => moveCard(-1));
         el.nextCardBtn.addEventListener('click', () => moveCard(1));
 
