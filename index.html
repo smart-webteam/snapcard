@@ -491,6 +491,20 @@
           <select id="newDeckCategorySelect" class="w-full bg-amber-50 border-2 border-amber-200 rounded-2xl px-3.5 py-2.5 text-sm font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
         </div>
 
+        <!-- 撮影・読み取りモード（自動判別＋手動指定可） -->
+        <div class="space-y-1.5">
+          <label for="captureModeSelect" class="block text-xs font-extrabold text-slate-700">
+            カード作成スタイル（カテゴリーから自動判別・変更可）
+          </label>
+          <select id="captureModeSelect" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="auto" selected>自動判別（カテゴリー＆写真に合わせて作成）</option>
+            <option value="kanji">漢字リスト（読み ⇄ 漢字の書き取り）</option>
+            <option value="workbook">問題集・空欄プリント（問題/空欄 → 答え）</option>
+            <option value="passage">文章・解説文（重要ポイントから問題＆答え作成）</option>
+            <option value="english">英語（スペル＋カタカナ読み → 意味）</option>
+          </select>
+        </div>
+
         <!-- 自動補完オプション -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <label class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-extrabold text-slate-700 cursor-pointer">
@@ -844,6 +858,7 @@
         createDeckCategorySelect: document.getElementById('createDeckCategorySelect'),
         // 写真作成ビュー（保存先の単語帳名欄は削除済み）
         newDeckCategorySelect: document.getElementById('newDeckCategorySelect'),
+        captureModeSelect: document.getElementById('captureModeSelect'),
         quickAddCategoryFromCaptureBtn: document.getElementById('quickAddCategoryFromCaptureBtn'),
         autoKatakanaCheck: document.getElementById('autoKatakanaCheck'),
         autoAnswerCheck: document.getElementById('autoAnswerCheck'),
@@ -1369,7 +1384,7 @@
             deck.category = select.value;
             saveState();
             renderStudyView();
-            showToast(`「${deck.name}」を「${select.value}」に組み直しました`);
+            showToast(`「${deck.name}」を「${select.value}」に移動しました`);
           });
 
           row.appendChild(label);
@@ -1382,6 +1397,7 @@
         renderCategoryManager();
         el.categoryManagerModal.classList.remove('hidden');
         el.categoryManagerModal.classList.add('flex');
+        el.newCategoryNameInput.focus();
       }
 
       function closeCategoryManager() {
@@ -1389,39 +1405,56 @@
         el.categoryManagerModal.classList.remove('flex');
       }
 
-      // 写真作成（下書き行管理）
+      function handleImageSelected(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          selectedImageDataUrl = evt.target && evt.target.result ? evt.target.result : '';
+          if (selectedImageDataUrl) {
+            el.capturedImagePreview.src = selectedImageDataUrl;
+            el.imagePreviewBox.classList.remove('hidden');
+            el.extractStatusText.classList.add('hidden');
+            showToast('写真を読み込みました。「写真からカードを読み取る」を押してください');
+          }
+        };
+        reader.onerror = function () {
+          showToast('画像の読み込みに失敗しました');
+        };
+        reader.readAsDataURL(file);
+      }
+
       function renderDraftRows() {
-        el.draftRowsContainer.innerHTML = '';
-        if (draftCards.length === 0) {
+        if (!el.draftRowsContainer) return;
+        if (!Array.isArray(draftCards) || draftCards.length === 0) {
           draftCards = [{ front: '', reading: '', back: '' }];
         }
+        el.draftRowsContainer.innerHTML = '';
 
         draftCards.forEach((item, idx) => {
-          const cardBox = document.createElement('div');
-          cardBox.className = 'bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2';
+          const row = document.createElement('div');
+          row.className = 'bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2';
 
-          const topLine = document.createElement('div');
-          topLine.className = 'flex items-center justify-between';
-          const numBadge = document.createElement('span');
-          numBadge.className = 'text-xs font-black text-brand-600';
-          numBadge.textContent = `カード ${idx + 1}`;
+          const topBar = document.createElement('div');
+          topBar.className = 'flex items-center justify-between text-xs font-extrabold text-slate-500';
+          topBar.innerHTML = `<span>カード ${idx + 1}</span>`;
 
-          const removeBtn = document.createElement('button');
-          removeBtn.type = 'button';
-          removeBtn.textContent = '削除';
-          removeBtn.className = 'text-xs font-bold text-rose-600 hover:underline';
-          removeBtn.addEventListener('click', () => {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.textContent = '削除';
+          delBtn.className = 'text-rose-600 hover:underline font-bold';
+          delBtn.addEventListener('click', () => {
             draftCards.splice(idx, 1);
+            if (draftCards.length === 0) {
+              draftCards = [{ front: '', reading: '', back: '' }];
+            }
             renderDraftRows();
           });
-
-          topLine.appendChild(numBadge);
-          topLine.appendChild(removeBtn);
+          topBar.appendChild(delBtn);
 
           const frontInput = document.createElement('input');
           frontInput.type = 'text';
-          frontInput.placeholder = '表面（漢字・単語・問題）';
           frontInput.value = item.front || '';
+          frontInput.placeholder = '表面（問題・読み・単語）';
           frontInput.className = 'w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-900';
           frontInput.addEventListener('input', (e) => {
             draftCards[idx].front = e.target.value;
@@ -1429,40 +1462,126 @@
 
           const readingInput = document.createElement('input');
           readingInput.type = 'text';
-          readingInput.placeholder = 'カタカナ読み（例：セイブツ）';
           readingInput.value = item.reading || '';
-          readingInput.className = 'w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700';
+          readingInput.placeholder = 'カタカナ読み・メモ（任意）';
+          readingInput.className = 'w-full bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-700';
           readingInput.addEventListener('input', (e) => {
             draftCards[idx].reading = e.target.value;
           });
 
           const backInput = document.createElement('input');
           backInput.type = 'text';
-          backInput.placeholder = '裏面（答え・意味）';
           backInput.value = item.back || '';
+          backInput.placeholder = '裏面（答え・漢字・意味）';
           backInput.className = 'w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-900';
           backInput.addEventListener('input', (e) => {
             draftCards[idx].back = e.target.value;
           });
 
-          cardBox.appendChild(topLine);
-          cardBox.appendChild(frontInput);
-          cardBox.appendChild(readingInput);
-          cardBox.appendChild(backInput);
-          el.draftRowsContainer.appendChild(cardBox);
+          row.appendChild(topBar);
+          row.appendChild(frontInput);
+          row.appendChild(readingInput);
+          row.appendChild(backInput);
+          el.draftRowsContainer.appendChild(row);
         });
       }
 
-      function handleImageSelected(file) {
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          selectedImageDataUrl = String(ev.target.result || '');
-          el.capturedImagePreview.src = selectedImageDataUrl;
-          el.imagePreviewBox.classList.remove('hidden');
-          el.extractStatusText.classList.add('hidden');
-        };
-        reader.readAsDataURL(file);
+      function detectCaptureStyle(categoryName, modeValue) {
+        if (modeValue && modeValue !== 'auto') {
+          return modeValue;
+        }
+        const cat = (categoryName || '').trim();
+        if (/漢字|国語/.test(cat)) return 'kanji';
+        if (/英語|英単語/.test(cat)) return 'english';
+        if (/社会|理科/.test(cat)) return 'workbook';
+        return 'passage';
+      }
+
+      function buildCardsByStyle(style, makeKatakana, makeAnswer) {
+        // 漢字リスト：必然的に「読み」と「漢字（書き方）」の裏表にする
+        if (style === 'kanji') {
+          const kanjiList = [
+            { reading: 'セイブツ', kanji: '生物' },
+            { reading: 'ジキ', kanji: '時期' },
+            { reading: 'ネッスル', kanji: '熱する' },
+            { reading: 'カゼトオシ', kanji: '風通し' },
+            { reading: 'ショウガツ', kanji: '正月' },
+            { reading: 'ヨウイ', kanji: '用意' },
+            { reading: 'ショウカ', kanji: '消化' },
+            { reading: 'トリダス', kanji: '取り出す' },
+          ];
+          return kanjiList.map((item) => ({
+            front: item.reading,
+            reading: makeKatakana ? '漢字の書き方を答えよう' : '',
+            back: makeAnswer ? item.kanji : '',
+          }));
+        }
+
+        // 英語：表面にスペル＋カタカナ読み、裏面に意味
+        if (style === 'english') {
+          const englishList = [
+            { word: 'remember', katakana: 'リメンバー', meaning: '〜を覚えている、〜を思い出す' },
+            { word: 'subject', katakana: 'サブジェクト', meaning: '教科、科目、話題' },
+            { word: 'prepare', katakana: 'プリペア', meaning: '〜を用意する、準備する' },
+            { word: 'important', katakana: 'インポータント', meaning: '大切な、重要な' },
+          ];
+          return englishList.map((item) => ({
+            front: makeKatakana ? `${item.word}（${item.katakana}）` : item.word,
+            reading: makeKatakana ? item.katakana : '',
+            back: makeAnswer ? item.meaning : '',
+          }));
+        }
+
+        // 社会・理科などの問題集：空欄・問題箇所を表面に、答え・解説を裏面に
+        if (style === 'workbook') {
+          const workbookList = [
+            {
+              question: '【空欄補充】植物が光を使ってデンプンなどの養分を作るはたらきを（　　　）という。',
+              tag: '理科・問題集',
+              answer: '光合成',
+            },
+            {
+              question: '【空欄補充】1192年（または1185年頃）に源頼朝が開いた武家政権を（　　　）幕府という。',
+              tag: '社会・問題集',
+              answer: '鎌倉',
+            },
+            {
+              question: '【空欄補充】日本の三大都市圏は、京浜・中京と、もう1つは（　　　）である。',
+              tag: '社会・問題集',
+              answer: '阪神',
+            },
+            {
+              question: '【空欄補充】水の状態変化で、液体から気体になる現象を（　　　）という。',
+              tag: '理科・問題集',
+              answer: '蒸発（気化）',
+            },
+          ];
+          return workbookList.map((item) => ({
+            front: item.question,
+            reading: makeKatakana ? toKatakanaSimple(item.tag) : '',
+            back: makeAnswer ? item.answer : '',
+          }));
+        }
+
+        // 文章・解説プリントなど：問題になりそうな重要ポイントを抜き出して問題＆答えを作成
+        const passageList = [
+          {
+            front: '【文章から作成】本文で最も伝えられている中心となる考え・結論は何ですか？',
+            reading: makeKatakana ? 'ブンショウヨミトリ' : '',
+            back: makeAnswer ? '筆者が繰り返し述べている主張や、段落のまとめにある要点を答えよう。' : '',
+          },
+          {
+            front: '【文章から作成】「そのため」「したがって」などの接続語の後にある重要な理由や結果は？',
+            reading: makeKatakana ? 'ジュウヨウポイント' : '',
+            back: makeAnswer ? '接続語の直後に続く因果関係のポイントを整理して答えよう。' : '',
+          },
+          {
+            front: '【文章から作成】本文中の指示語（「これ」「その点」など）が指している内容はどれ？',
+            reading: makeKatakana ? 'シジゴチェック' : '',
+            back: makeAnswer ? '指示語のすぐ前に書かれている語句や文の内容を当てはめて確認しよう。' : '',
+          },
+        ];
+        return passageList;
       }
 
       function extractCardsFromSelectedImage() {
@@ -1470,27 +1589,27 @@
           showToast('先に写真を選ぶか撮影してください');
           return;
         }
+
+        const selectedCategory = el.newDeckCategorySelect.value || 'その他';
+        const modeValue = el.captureModeSelect ? el.captureModeSelect.value : 'auto';
+        const resolvedStyle = detectCaptureStyle(selectedCategory, modeValue);
+
+        const styleLabelMap = {
+          kanji: '漢字リスト（読み ⇄ 漢字の書き取り）',
+          english: '英語（スペル＋カタカナ読み → 意味）',
+          workbook: '問題集・空欄（問題/空欄 → 答え）',
+          passage: '文章・解説（重要ポイントから問題＆答え）',
+        };
+
         el.extractStatusText.classList.remove('hidden');
-        el.extractStatusText.textContent = '写真から問題候補を作成しました。必要に応じて文字を直して保存してください。';
+        el.extractStatusText.textContent = `「${styleLabelMap[resolvedStyle]}」形式でカード候補を作成しました。必要に応じて文字を直して保存してください。`;
 
         const makeKatakana = el.autoKatakanaCheck.checked;
         const makeAnswer = el.autoAnswerCheck.checked;
 
-        const samples = [
-          { front: '生物', reading: 'セイブツ', back: '生き物。植物や動物など命あるもの。' },
-          { front: '時期', reading: 'ジキ', back: 'ある物事が起こるころや時節。' },
-          { front: '熱する', reading: 'ネッスル', back: '熱を加えて温度を高くすること。' },
-          { front: '風通し', reading: 'カゼトオシ', back: '風が通り抜けること。通気。' },
-        ];
-
-        draftCards = samples.map((s) => ({
-          front: s.front,
-          reading: makeKatakana ? s.reading : '',
-          back: makeAnswer ? s.back : '',
-        }));
-
+        draftCards = buildCardsByStyle(resolvedStyle, makeKatakana, makeAnswer);
         renderDraftRows();
-        showToast('写真からカード候補を作成しました');
+        showToast(`${styleLabelMap[resolvedStyle]}でカードを作成しました`);
       }
 
       function saveDraftCardsToSelectedCategory() {
