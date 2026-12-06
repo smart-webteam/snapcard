@@ -1090,17 +1090,48 @@
             const rawFront = String((item && item.front) || '').trim();
             const rawReading = String((item && item.reading) || '').trim();
             const rawBack = String((item && item.back) || '').trim();
-            if (!rawFront && !rawBack) return null;
+            if (!rawFront && !rawBack && !rawReading) return null;
 
             if (style === 'kanji') {
-              const hiraganaFront = makeHiragana
-                ? toHiraganaSimple(rawFront || rawReading)
-                : (rawFront || rawReading);
-              const kanjiBack = makeAnswer ? (rawBack || rawFront) : '';
+              // 「読み：〜」「〜の答えを確認しよう」などの不要な文言を除去
+              const cleanedFront = rawFront
+                .replace(/^読み[:：]\s*/u, '')
+                .replace(/の答えを確認しよう$/u, '')
+                .replace(/^[「『]|[」』]$/gu, '')
+                .trim();
+              const cleanedBack = rawBack
+                .replace(/^読み[:：]\s*/u, '')
+                .replace(/の答えを確認しよう$/u, '')
+                .replace(/^[「『]|[」』]$/gu, '')
+                .trim();
+              const cleanedReading = rawReading
+                .replace(/^読み[:：]\s*/u, '')
+                .replace(/読みから漢字を当てよう/u, '')
+                .trim();
+
+              // どちらがひらがな（読み）で、どちらが漢字（書き）かを判別
+              const isHiraganaOnly = (s) => /^[ぁ-ゔー・\s]+$/u.test(s);
+              let yomi = '';
+              let kanji = '';
+
+              if (isHiraganaOnly(cleanedFront) && !isHiraganaOnly(cleanedBack) && cleanedBack) {
+                yomi = cleanedFront;
+                kanji = cleanedBack;
+              } else if (!isHiraganaOnly(cleanedFront) && isHiraganaOnly(cleanedBack) && cleanedFront) {
+                yomi = cleanedBack;
+                kanji = cleanedFront;
+              } else if (cleanedReading && isHiraganaOnly(toHiraganaSimple(cleanedReading))) {
+                yomi = toHiraganaSimple(cleanedReading);
+                kanji = cleanedBack || cleanedFront;
+              } else {
+                yomi = toHiraganaSimple(cleanedFront);
+                kanji = cleanedBack || cleanedFront;
+              }
+
               return {
-                front: hiraganaFront,
-                reading: makeHiragana ? (rawReading || '読みから漢字を当てよう') : rawReading,
-                back: kanjiBack,
+                front: makeHiragana ? toHiraganaSimple(yomi) : yomi,
+                reading: makeHiragana ? '読みから漢字を当てよう' : '',
+                back: makeAnswer ? kanji : '',
               };
             }
 
@@ -1156,7 +1187,7 @@
 
         const styleInstructionMap = {
           kanji:
-            '画像に書かれている漢字や読み（手書き・印刷・ふりがな含む）をすべて正確に読み取ってください。各項目について、表面(front)はひらがなの読み、裏面(back)は漢字にしてください。画像にない単語や無関係な例は絶対に入れないでください。',
+            '画像に書かれている漢字と読み（手書き・印刷・ふりがな含む）をすべて正確に読み取ってください。各項目について、表面(front)はひらがなの読みだけ（例：「じき」「しょくじ」）、裏面(back)は漢字だけ（例：「時期」「食事」）にしてください。「〜の答えを確認しよう」などの説明文や「読み：」という接頭辞は絶対に入れないでください。画像にない単語は入れないでください。',
           english:
             '画像に書かれている英単語・カタカナ読み・日本語の意味を正確に読み取ってください。表面(front)は日本語の意味、裏面(back)は英単語とカタカナ読み（例：remember（リメンバー））にしてください。画像にない単語は絶対に入れないでください。',
           workbook:
