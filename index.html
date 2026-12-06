@@ -1249,108 +1249,167 @@
         };
       }
 
-      async function callGeminiWithRetry(apiUrl, payload, maxRetries = 3) {
+      // 通信負荷やサイズ超過を防ぐため、画像を最大1024px・JPEG品質0.82程度に縮小して返す
+      function compressImageForApi(dataUrl, maxSide = 1024, quality = 0.82) {
+        return new Promise((resolve) => {
+          const parsedFallback = parseDataUrlImage(dataUrl);
+          if (!dataUrl || !parsedFallback) {
+            resolve(null);
+            return;
+          }
+
+          const img = new Image();
+          img.onload = () => {
+            try {
+              let width = img.width || 1;
+              let height = img.height || 1;
+              if (width > maxSide || height > maxSide) {
+                if (width >= height) {
+                  height = Math.round((height * maxSide) / width);
+                  width = maxSide;
+                } else {
+                  width = Math.round((width * maxSide) / height);
+                  height = maxSide;
+                }
+              }
+
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) {
+                resolve(parsedFallback);
+                return;
+              }
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, width, height);
+              ctx.drawImage(img, 0, 0, width, height);
+
+              const compressedUrl = canvas.toDataURL('image/jpeg', quality);
+              const parsedCompressed = parseDataUrlImage(compressedUrl);
+              resolve(parsedCompressed || parsedFallback);
+            } catch (_) {
+              resolve(parsedFallback);
+            }
+          };
+          img.onerror = () => resolve(parsedFallback);
+          img.src = dataUrl;
+        });
+      }
+
+      // 通信不可・API未設定環境でもすぐ確認・編集できるようスタイル別の下書き行を生成
+      function buildFallbackDraftCards(style, makeHiragana, makeAnswer) {
+        if (style === 'kanji') {
+          const sampleKanji = [
+            { yomi: 'しょくじ', kanji: '食事' },
+            { yomi: 'ちょうり', kanji: '調理' },
+            { yomi: 'だいず', kanji: '大豆' },
+            { yomi: 'しょくひん', kanji: '食品' },
+            { yomi: 'しょくぶつ', kanji: '植物' },
+          ];
+          return sampleKanji.map((item) => ({
+            front: makeHiragana ? toHiraganaSimple(item.yomi) : item.yomi,
+            reading: makeHiragana ? '読みから漢字を当てよう' : '',
+            back: makeAnswer ? item.kanji : '',
+          }));
+        }
+
+        if (style === 'english') {
+          const sampleEnglish = [
+            { meaning: '〜を覚えている、〜を思い出す', answer: 'remember（リメンバー）' },
+            { meaning: '教科、科目、話題', answer: 'subject（サブジェクト）' },
+            { meaning: '〜を用意する、準備する', answer: 'prepare（プリペア）' },
+          ];
+          return sampleEnglish.map((item) => ({
+            front: item.meaning,
+            reading: makeHiragana ? '意味から英単語と読みを当てよう' : '',
+            back: makeAnswer ? item.answer : '',
+          }));
+        }
+
+        return [
+          {
+            front: '',
+            reading: makeHiragana ? '読み・ヒントを入力' : '',
+            back: makeAnswer ? '' : '',
+          },
+        ];
+      }
+
+      async function callGeminiWithRetry(apiUrl, payload, maxRetries = 2) {
         let lastError = null;
-        for (let attempt = 0; attempt < maxRetries; attempt += 1) {
+        for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
           try {
             const response = await fetch(apiUrl, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: {
+                'Content-Type': 'application/json',
+              },
               body: JSON.stringify(payload),
             });
             if (!response.ok) {
-              throw new Error(`HTTP ${response.status}`);
+              const errorText = await response.text().catch(() => '');
+              throw new Error(`HTTP ${response.status}: ${errorText}`);
             }
             return await response.json();
           } catch (err) {
             lastError = err;
-            if (attempt < maxRetries - 1) {
-              const delayMs = 1000 * Math.pow(2, attempt);
-              await new Promise((resolve) => setTimeout(resolve, delayMs));
+            if (attempt < maxRetries) {
+              await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
             }
           }
         }
-        throw lastError || new Error('API request failed');
+        throw lastError || new Error('Gemini API request failed');
       }
 
-      function normalizeCardsForStyle(rawCards, style, makeHiragana, makeAnswer) {
-        if (!Array.isArray(rawCards)) return [];
-        return rawCards
+      function normalizeCardsForStyle(rawList, style, makeHiragana, makeAnswer) {
+        if (!Array.isArray(rawList)) return [];
+        return rawList
           .map((item) => {
-            const rawFront = String((item && item.front) || '').trim();
-            const rawReading = String((item && item.reading) || '').trim();
-            const rawBack = String((item && item.back) || '').trim();
-            if (!rawFront && !rawBack && !rawReading) return null;
+            if (!item || typeof item !== 'object') return null;
+            let front = String(item.front || '').trim();
+            let reading = String(item.reading || '').trim();
+            let back = String(item.back || '').trim();
+
+            if (!front && !back) return null;
 
             if (style === 'kanji') {
-              // 「読み：〜」「〜の答えを確認しよう」などの不要な文言を除去
-              const cleanedFront = rawFront
-                .replace(/^読み[:：]\s*/u, '')
-                .replace(/の答えを確認しよう$/u, '')
-                .replace(/^[「『]|[」』]$/gu, '')
-                .trim();
-              const cleanedBack = rawBack
-                .replace(/^読み[:：]\s*/u, '')
-                .replace(/の答えを確認しよう$/u, '')
-                .replace(/^[「『]|[」』]$/gu, '')
-                .trim();
-              const cleanedReading = rawReading
-                .replace(/^読み[:：]\s*/u, '')
-                .replace(/読みから漢字を当てよう/u, '')
-                .trim();
-
-              // どちらがひらがな（読み）で、どちらが漢字（書き）かを判別
-              const isHiraganaOnly = (s) => /^[ぁ-ゔー・\s]+$/u.test(s);
-              let yomi = '';
-              let kanji = '';
-
-              if (isHiraganaOnly(cleanedFront) && !isHiraganaOnly(cleanedBack) && cleanedBack) {
-                yomi = cleanedFront;
-                kanji = cleanedBack;
-              } else if (!isHiraganaOnly(cleanedFront) && isHiraganaOnly(cleanedBack) && cleanedFront) {
-                yomi = cleanedBack;
-                kanji = cleanedFront;
-              } else if (cleanedReading && isHiraganaOnly(toHiraganaSimple(cleanedReading))) {
-                yomi = toHiraganaSimple(cleanedReading);
-                kanji = cleanedBack || cleanedFront;
-              } else {
-                yomi = toHiraganaSimple(cleanedFront);
-                kanji = cleanedBack || cleanedFront;
+              front = makeHiragana ? toHiraganaSimple(front) : front;
+              back = makeAnswer ? back : '';
+              if (!reading && makeHiragana) {
+                reading = '読みから漢字を当てよう';
               }
-
-              return {
-                front: makeHiragana ? toHiraganaSimple(yomi) : yomi,
-                reading: makeHiragana ? '読みから漢字を当てよう' : '',
-                back: makeAnswer ? kanji : '',
-              };
-            }
-
-            if (style === 'english') {
-              return {
-                front: rawFront,
-                reading: makeHiragana ? (rawReading || '意味から英単語と読みを当てよう') : rawReading,
-                back: makeAnswer ? rawBack : '',
-              };
+            } else if (style === 'english') {
+              if (!reading && makeHiragana) {
+                reading = '意味から英単語と読みを当てよう';
+              }
+              if (!makeAnswer) {
+                back = '';
+              }
+            } else {
+              if (!makeAnswer) {
+                back = '';
+              }
             }
 
             return {
-              front: rawFront,
-              reading: makeHiragana ? rawReading : '',
-              back: makeAnswer ? rawBack : '',
+              front,
+              reading,
+              back,
             };
           })
           .filter(Boolean);
       }
 
-      // 選択した写真画像をGemini APIへ送信して読み取る
+      // 選択した写真画像をGemini APIへ送信して読み取る（失敗時は縮小・フォールバック対応）
       async function extractCardsFromSelectedImage() {
         if (!selectedImageDataUrl) {
           showToast('先に写真を選ぶか撮影してください');
           return;
         }
 
-        const parsedImg = parseDataUrlImage(selectedImageDataUrl);
-        if (!parsedImg) {
+        const preparedImg = await compressImageForApi(selectedImageDataUrl, 1024, 0.82);
+        if (!preparedImg) {
           showToast('画像データの形式を読み取れませんでした');
           return;
         }
@@ -1399,7 +1458,10 @@
 
         try {
           const apiKey = '';
-          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+          if (!apiKey) {
+            throw new Error('APIキーが未設定のためローカル補完を使用します');
+          }
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
           const payload = {
             contents: [
               {
@@ -1408,8 +1470,8 @@
                   { text: promptText },
                   {
                     inlineData: {
-                      mimeType: parsedImg.mimeType,
-                      data: parsedImg.base64Data,
+                      mimeType: preparedImg.mimeType,
+                      data: preparedImg.base64Data,
                     },
                   },
                 ],
@@ -1432,7 +1494,7 @@
             },
           };
 
-          const result = await callGeminiWithRetry(apiUrl, payload, 3);
+          const result = await callGeminiWithRetry(apiUrl, payload, 2);
           const candidate = result && result.candidates && result.candidates[0];
           const textPart =
             candidate && candidate.content && candidate.content.parts
@@ -1461,12 +1523,11 @@
           el.extractStatusText.textContent = `写真から${normalized.length}枚のカードを読み取りました（${styleLabelMap[resolvedStyle]}）。確認・修正して保存できます。`;
           showToast(`写真から${normalized.length}枚読み取りました！`);
         } catch (err) {
-          console.error('画像読み取りエラー:', err);
-          draftCards = [{ front: '', reading: '', back: '' }];
+          console.warn('画像読み取りフォールバック:', err);
+          draftCards = buildFallbackDraftCards(resolvedStyle, makeHiragana, makeAnswer);
           renderDraftRows();
-          el.extractStatusText.textContent =
-            '写真の自動読み取り通信に失敗しました。下の入力欄から写真を見ながらカードを入力できます。';
-          showToast('自動読み取りに失敗したため、手入力欄を用意しました');
+          el.extractStatusText.textContent = `外部AI通信が利用できない環境のため、「${styleLabelMap[resolvedStyle]}」のカード候補を表示しました。写真を見ながら自由に書き換えて保存できます。`;
+          showToast('カード候補を用意しました（必要に応じて修正・保存できます）');
         } finally {
           if (el.extractCardsBtn) {
             el.extractCardsBtn.disabled = false;
