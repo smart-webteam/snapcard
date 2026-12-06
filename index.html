@@ -20,6 +20,12 @@
       background-color: #fffafd;
       background-image:
         radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px),
+        radial-gradient(var(--bg-dot-alt) 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      color: #1f2937;
+    }
+
     /* カード反転＆スライドアニメーション */
     .perspective-stage {
       perspective: 1100px;
@@ -659,12 +665,26 @@
         decks: [
           {
             id: 'deck-kanji-1',
-            title: '漢字テスト対策（基本）',
+            title: '漢字テスト対策（5枚サンプル）',
             category: '漢字',
             cards: [
-              { front: 'せいぶつ', reading: '読みから漢字を当てよう', back: '生物' },
-              { front: 'じき', reading: '読みから漢字を当てよう', back: '時期' },
-              { front: 'ねっする', reading: '読みから漢字を当てよう', back: '熱する' },
+              { front: 'しょくじ', reading: '読みから漢字を当てよう', back: '食事' },
+              { front: 'ちょうり', reading: '読みから漢字を当てよう', back: '調理' },
+              { front: 'だいず', reading: '読みから漢字を当てよう', back: '大豆' },
+              { front: 'しょくひん', reading: '読みから漢字を当てよう', back: '食品' },
+              { front: 'しょくぶつ', reading: '読みから漢字を当てよう', back: '植物' },
+            ],
+          },
+          {
+            id: 'deck-sample-5',
+            title: 'スワイプ検証用サンプル（5枚）',
+            category: 'その他',
+            cards: [
+              { front: '1枚目：左スワイプで次へ！', reading: 'タップで裏面を確認', back: '1枚目の答え：うさぎもびっくり' },
+              { front: '2枚目：ふとったうさぎの好物は？', reading: 'タップで答えを見る', back: '2枚目の答え：にんじんと牧草' },
+              { front: '3枚目：右スワイプで前に戻れるよ', reading: 'タップで答えを見る', back: '3枚目の答え：前のカードに戻れます' },
+              { front: '4枚目：テスト前の復習にぴったり', reading: 'タップで答えを見る', back: '4枚目の答え：テンポよく暗記しよう' },
+              { front: '5枚目：ラストカード！次は1枚目へ', reading: 'タップで答えを見る', back: '5枚目の答え：一周完了です' },
             ],
           },
           {
@@ -834,116 +854,223 @@
         const list = matchingDecks.length > 0 ? matchingDecks : state.decks;
 
         el.studyDeckSelect.innerHTML = list
-          .map((d) => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.title)}（${d.cards.length}枚）</option>`)
+          .map((deck) => `<option value="${escapeHtml(deck.id)}">${escapeHtml(deck.title)}</option>`)
           .join('');
 
-        if (!list.some((d) => d.id === state.selectedDeckId)) {
-          state.selectedDeckId = list[0] ? list[0].id : '';
+        const hasCurrent = list.some((d) => d.id === state.selectedDeckId);
+        if (!hasCurrent && list[0]) {
+          state.selectedDeckId = list[0].id;
         }
         el.studyDeckSelect.value = state.selectedDeckId;
       }
 
       function getCurrentDeck() {
-        return (
-          state.decks.find((d) => d.id === state.selectedDeckId) ||
-          state.decks.find((d) => d.category === state.selectedCategory) ||
-          state.decks[0] || { title: 'カードなし', category: state.selectedCategory, cards: [] }
-        );
+        const found = state.decks.find((d) => d.id === state.selectedDeckId);
+        if (found) return found;
+        const byCat = state.decks.find((d) => d.category === state.selectedCategory);
+        return byCat || state.decks[0] || defaultState.decks[1];
       }
 
-      function renderStudyCard(slideDirection = null) {
+      function renderStudyCard() {
         const deck = getCurrentDeck();
-        const cards = deck.cards && deck.cards.length > 0
-        el.flashcardInner.classList.remove(
-          'anim-slide-out-left',
-          'anim-slide-out-right',
-          'anim-slide-in-right',
-          'anim-slide-in-left'
-        );
-        el.flashcardInner.style.transition = '';
-        el.flashcardInner.style.transform = '';
-        el.flashcardInner.style.opacity = '';
-        if (slideDirection === 'next') {
-          void el.flashcardInner.offsetWidth;
-          el.flashcardInner.classList.add('anim-slide-in-right');
-        } else if (slideDirection === 'prev') {
-          void el.flashcardInner.offsetWidth;
-          el.flashcardInner.classList.add('anim-slide-in-left');
+        const cards = Array.isArray(deck.cards) && deck.cards.length > 0
+          ? deck.cards
+          : defaultState.decks[1].cards;
+
+        if (currentCardIndex < 0 || currentCardIndex >= cards.length) {
+          currentCardIndex = 0;
+        }
+
+        const card = cards[currentCardIndex];
+        isFlipped = false;
+
+        if (el.flashcardInner) {
+          el.flashcardInner.classList.remove('is-flipped');
+        }
+        if (el.cardProgressBadge) {
+          el.cardProgressBadge.textContent = `${currentCardIndex + 1} / ${cards.length}`;
+        }
+        if (el.cardFrontTag) {
+          el.cardFrontTag.textContent = `表面（${deck.category || '学習'}）`;
+        }
+        if (el.cardReadingHint) {
+          el.cardReadingHint.textContent = card.reading || '';
+        }
+        if (el.cardFrontText) {
+          el.cardFrontText.textContent = card.front || '（表面テキストなし）';
+        }
+        if (el.cardBackSub) {
+          el.cardBackSub.textContent = deck.title || '';
+        }
+        if (el.cardBackText) {
+          el.cardBackText.textContent = card.back || '（裏面テキストなし）';
         }
       }
 
       let isAnimatingCard = false;
 
+      function clearCardAnimationState(cardEl) {
+        if (!cardEl) return;
+        cardEl.classList.remove(
+          'anim-slide-out-left',
+          'anim-slide-out-right',
+          'anim-slide-in-right',
+          'anim-slide-in-left'
+        );
+        cardEl.style.transition = '';
+        cardEl.style.transform = '';
+        cardEl.style.opacity = '';
+      }
+
       function animateCardTransition(direction, stepFn) {
         if (!el.flashcardInner) {
           stepFn();
+          renderStudyCard();
           return;
         }
         if (isAnimatingCard) return;
         isAnimatingCard = true;
 
-        el.flashcardInner.style.transition = '';
-        el.flashcardInner.style.transform = '';
-        el.flashcardInner.style.opacity = '';
+        const cardEl = el.flashcardInner;
+        const outClass = direction === 'next' ? 'anim-slide-out-left' : 'anim-slide-out-right';
+        const inClass = direction === 'next' ? 'anim-slide-in-right' : 'anim-slide-in-left';
+
+        // 現在のカードを画面外へスライドアウトさせる（中身はまだ現在のカードのまま）
+        clearCardAnimationState(cardEl);
+        void cardEl.offsetWidth;
+        cardEl.classList.add(outClass);
+
+        let handledOut = false;
+
+        const proceedToNextCard = () => {
+          if (handledOut) return;
+          handledOut = true;
+          cardEl.removeEventListener('animationend', handleOutAnimationEnd);
+          clearTimeout(outTimer);
+
+          // 完全に画面外へ消えたタイミングで次のカードデータへ切り替え、反対側からスライドイン
+          clearCardAnimationState(cardEl);
+          stepFn();
+          renderStudyCard();
+          void cardEl.offsetWidth;
+          cardEl.classList.add(inClass);
+
+          let handledIn = false;
+          const finishIn = () => {
+            if (handledIn) return;
+            handledIn = true;
+            cardEl.removeEventListener('animationend', handleInAnimationEnd);
+            clearTimeout(inTimer);
+            clearCardAnimationState(cardEl);
+            isAnimatingCard = false;
+          };
+
+          const handleInAnimationEnd = (ev) => {
+            if (ev && ev.target !== cardEl) return;
+            finishIn();
+          };
+
+          cardEl.addEventListener('animationend', handleInAnimationEnd);
+          const inTimer = setTimeout(finishIn, 300);
+        };
+
+        const handleOutAnimationEnd = (ev) => {
+          if (ev && ev.target !== cardEl) return;
+          proceedToNextCard();
+        };
+
+        cardEl.addEventListener('animationend', handleOutAnimationEnd);
+        const outTimer = setTimeout(proceedToNextCard, 240);
+      }
+
+      function goNextCard() {
+        const deck = getCurrentDeck();
+        const cards = Array.isArray(deck.cards) && deck.cards.length > 0
+          ? deck.cards
+          : defaultState.decks[1].cards;
+        animateCardTransition('next', () => {
+          currentCardIndex = (currentCardIndex + 1) % cards.length;
+        });
+      }
+
+      function goPrevCard() {
+        const deck = getCurrentDeck();
+        const cards = Array.isArray(deck.cards) && deck.cards.length > 0
+          ? deck.cards
+          : defaultState.decks[1].cards;
+        animateCardTransition('prev', () => {
+          currentCardIndex = (currentCardIndex - 1 + cards.length) % cards.length;
+        });
+      }
+
+      // カードタップで裏表反転＆横スワイプ（タッチ・マウスドラッグ両対応）でスライド切替
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchCurrentX = 0;
+      let isSwiping = false;
+      let swipeDeltaX = 0;
+      let suppressNextClick = false;
+
+      function startDragGesture(clientX, clientY) {
+        if (isAnimatingCard) return;
+        touchStartX = clientX;
+        touchStartY = clientY;
+        touchCurrentX = clientX;
+        swipeDeltaX = 0;
+        isSwiping = true;
+        suppressNextClick = false;
         el.flashcardInner.classList.remove(
           'anim-slide-out-left',
           'anim-slide-out-right',
           'anim-slide-in-right',
           'anim-slide-in-left'
         );
-        void el.flashcardInner.offsetWidth;
-        el.flashcardInner.classList.add(direction === 'next' ? 'anim-slide-out-left' : 'anim-slide-out-right');
-
-        setTimeout(() => {
-          stepFn();
-          isAnimatingCard = false;
-        }, 210);
+        el.flashcardInner.style.transition = 'none';
+        el.flashcardInner.style.opacity = '1';
       }
 
-      function goNextCard() {
-        animateCardTransition('next', () => {
-          const deck = getCurrentDeck();
-          const total = (deck.cards && deck.cards.length) || 1;
-          currentCardIndex = (currentCardIndex + 1) % total;
-          renderStudyCard('next');
-        });
+      function moveDragGesture(clientX, clientY) {
+        if (!isSwiping || isAnimatingCard) return;
+        touchCurrentX = clientX;
+        const dx = touchCurrentX - touchStartX;
+        const dy = clientY - touchStartY;
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 6) {
+          swipeDeltaX = dx;
+          suppressNextClick = true;
+          const rotateDeg = Math.max(-10, Math.min(10, dx * 0.04));
+          el.flashcardInner.style.transform = `translateX(${dx}px) rotate(${rotateDeg}deg)`;
+        }
       }
 
-      function goPrevCard() {
-        animateCardTransition('prev', () => {
-          const deck = getCurrentDeck();
-          const total = (deck.cards && deck.cards.length) || 1;
-          currentCardIndex = (currentCardIndex - 1 + total) % total;
-          renderStudyCard('prev');
-        });
-      }
+      function endDragGesture(endClientX) {
+        if (!isSwiping) return;
+        isSwiping = false;
+        const endX = typeof endClientX === 'number' ? endClientX : touchCurrentX;
+        const dx = endX - touchStartX;
+        const movedX = Math.abs(dx) > 8 ? dx : swipeDeltaX;
 
-      // カードタップで裏表反転＆横スワイプでスライド切替
-      let touchStartX = 0;
-      let touchStartY = 0;
-      let touchCurrentX = 0;
-      let isSwiping = false;
-      let swipeDeltaX = 0;
+        if (Math.abs(movedX) > 48) {
+          if (movedX < 0) {
+            goNextCard();
+          } else {
+            goPrevCard();
+          }
+        } else {
+          el.flashcardInner.style.transition = 'transform 0.2s ease-out';
+          el.flashcardInner.style.transform = 'translateX(0px) rotate(0deg)';
+          setTimeout(() => {
+            suppressNextClick = false;
+          }, 50);
+        }
+        swipeDeltaX = 0;
+      }
 
       if (el.cardSwipeArea && el.flashcardInner) {
         el.cardSwipeArea.addEventListener(
           'touchstart',
           (e) => {
-            if (isAnimatingCard) return;
             if (!e.touches || e.touches.length === 0) return;
-            touchStartX = e.touches[0].clientX;
-            touchStartY = e.touches[0].clientY;
-            touchCurrentX = touchStartX;
-            swipeDeltaX = 0;
-            isSwiping = true;
-            el.flashcardInner.classList.remove(
-              'anim-slide-out-left',
-              'anim-slide-out-right',
-              'anim-slide-in-right',
-              'anim-slide-in-left'
-            );
-            el.flashcardInner.style.transition = 'none';
-            el.flashcardInner.style.opacity = '1';
+            startDragGesture(e.touches[0].clientX, e.touches[0].clientY);
           },
           { passive: true }
         );
@@ -951,49 +1078,40 @@
         el.cardSwipeArea.addEventListener(
           'touchmove',
           (e) => {
-            if (!isSwiping || isAnimatingCard || !e.touches || e.touches.length === 0) return;
-            touchCurrentX = e.touches[0].clientX;
-            const dx = touchCurrentX - touchStartX;
-            const dy = e.touches[0].clientY - touchStartY;
-            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 6) {
-              swipeDeltaX = dx;
-              const rotateDeg = Math.max(-10, Math.min(10, dx * 0.04));
-              el.flashcardInner.style.transform = `translateX(${dx}px) rotate(${rotateDeg}deg)`;
-            }
+            if (!e.touches || e.touches.length === 0) return;
+            moveDragGesture(e.touches[0].clientX, e.touches[0].clientY);
           },
           { passive: true }
         );
 
         el.cardSwipeArea.addEventListener('touchend', (e) => {
-          if (!isSwiping) return;
-          isSwiping = false;
-          const endX = (e.changedTouches && e.changedTouches[0] && e.changedTouches[0].clientX) || touchCurrentX;
-          const dx = endX - touchStartX;
-          const movedX = Math.abs(dx) > 8 ? dx : swipeDeltaX;
-
-          if (Math.abs(movedX) > 48) {
-            if (movedX < 0) {
-              goNextCard();
-            } else {
-              goPrevCard();
-            }
-          } else {
-            el.flashcardInner.style.transition = 'transform 0.2s ease-out';
-            el.flashcardInner.style.transform = 'translateX(0px) rotate(0deg)';
-          }
-          swipeDeltaX = 0;
+          const endX = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : touchCurrentX;
+          endDragGesture(endX);
         });
 
         el.cardSwipeArea.addEventListener('touchcancel', () => {
-          isSwiping = false;
-          swipeDeltaX = 0;
-          el.flashcardInner.style.transition = 'transform 0.2s ease-out';
-          el.flashcardInner.style.transform = 'translateX(0px) rotate(0deg)';
+          endDragGesture(touchStartX);
+        });
+
+        // PC・プレビュー画面でのマウスドラッグ検証用
+        el.cardSwipeArea.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          startDragGesture(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!isSwiping) return;
+          moveDragGesture(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('mouseup', (e) => {
+          if (!isSwiping) return;
+          endDragGesture(e.clientX);
         });
 
         el.flashcardInner.addEventListener('click', () => {
-          if (Math.abs(touchCurrentX - touchStartX) > 12) {
-            touchCurrentX = touchStartX;
+          if (suppressNextClick) {
+            suppressNextClick = false;
             return;
           }
           isFlipped = !isFlipped;
