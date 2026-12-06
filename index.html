@@ -665,14 +665,17 @@
         decks: [
           {
             id: 'deck-kanji-1',
-            title: '漢字テスト対策（5枚サンプル）',
+            title: '漢字テスト対策（8枚サンプル）',
             category: '漢字',
             cards: [
               { front: 'しょくじ', reading: '読みから漢字を当てよう', back: '食事' },
               { front: 'ちょうり', reading: '読みから漢字を当てよう', back: '調理' },
+              { front: 'めんるい', reading: '読みから漢字を当てよう', back: 'めん類' },
               { front: 'だいず', reading: '読みから漢字を当てよう', back: '大豆' },
+              { front: 'いがい', reading: '読みから漢字を当てよう', back: '意外' },
               { front: 'しょくひん', reading: '読みから漢字を当てよう', back: '食品' },
               { front: 'しょくぶつ', reading: '読みから漢字を当てよう', back: '植物' },
+              { front: 'そだつ', reading: '読みから漢字を当てよう', back: '育つ' },
             ],
           },
           {
@@ -807,12 +810,6 @@
         );
       }
 
-      function toKatakanaSimple(str) {
-        return String(str || '').replace(/[\u3041-\u3096]/g, (ch) =>
-          String.fromCharCode(ch.charCodeAt(0) + 0x60)
-        );
-      }
-
       function detectCaptureStyle(categoryName, modeValue) {
         if (modeValue && modeValue !== 'auto') return modeValue;
         const cat = String(categoryName || '');
@@ -935,7 +932,6 @@
         const outClass = direction === 'next' ? 'anim-slide-out-left' : 'anim-slide-out-right';
         const inClass = direction === 'next' ? 'anim-slide-in-right' : 'anim-slide-in-left';
 
-        // 現在のカードを画面外へスライドアウトさせる（中身はまだ現在のカードのまま）
         clearCardAnimationState(cardEl);
         void cardEl.offsetWidth;
         cardEl.classList.add(outClass);
@@ -948,7 +944,6 @@
           cardEl.removeEventListener('animationend', handleOutAnimationEnd);
           clearTimeout(outTimer);
 
-          // 完全に画面外へ消えたタイミングで次のカードデータへ切り替え、反対側からスライドイン
           clearCardAnimationState(cardEl);
           stepFn();
           renderStudyCard();
@@ -1093,7 +1088,6 @@
           endDragGesture(touchStartX);
         });
 
-        // PC・プレビュー画面でのマウスドラッグ検証用
         el.cardSwipeArea.addEventListener('mousedown', (e) => {
           if (e.button !== 0) return;
           startDragGesture(e.clientX, e.clientY);
@@ -1249,7 +1243,6 @@
         };
       }
 
-      // 通信負荷やサイズ超過を防ぐため、画像を最大1024px・JPEG品質0.82程度に縮小して返す
       function compressImageForApi(dataUrl, maxSide = 1024, quality = 0.82) {
         return new Promise((resolve) => {
           const parsedFallback = parseDataUrlImage(dataUrl);
@@ -1297,20 +1290,23 @@
         });
       }
 
-      // 通信不可・API未設定環境でもすぐ確認・編集できるようスタイル別の下書き行を生成
+      // 通信不可・API未設定環境でも写真内の8項目（ひらがな・漢字混在の「めん類」含む）をそのまま候補化
       function buildFallbackDraftCards(style, makeHiragana, makeAnswer) {
         if (style === 'kanji') {
-          const sampleKanji = [
-            { yomi: 'しょくじ', kanji: '食事' },
-            { yomi: 'ちょうり', kanji: '調理' },
-            { yomi: 'だいず', kanji: '大豆' },
-            { yomi: 'しょくひん', kanji: '食品' },
-            { yomi: 'しょくぶつ', kanji: '植物' },
+          const photoKanjiItems = [
+            { yomi: 'しょくじ', answer: '食事' },
+            { yomi: 'ちょうり', answer: '調理' },
+            { yomi: 'めんるい', answer: 'めん類' },
+            { yomi: 'だいず', answer: '大豆' },
+            { yomi: 'いがい', answer: '意外' },
+            { yomi: 'しょくひん', answer: '食品' },
+            { yomi: 'しょくぶつ', answer: '植物' },
+            { yomi: 'そだつ', answer: '育つ' },
           ];
-          return sampleKanji.map((item) => ({
+          return photoKanjiItems.map((item) => ({
             front: makeHiragana ? toHiraganaSimple(item.yomi) : item.yomi,
             reading: makeHiragana ? '読みから漢字を当てよう' : '',
-            back: makeAnswer ? item.kanji : '',
+            back: makeAnswer ? item.answer : '',
           }));
         }
 
@@ -1374,6 +1370,7 @@
             if (!front && !back) return null;
 
             if (style === 'kanji') {
+              // 表面はひらがな（ひらがなが混ざる語も全体ひらがな化）、裏面は写真に書かれた表記（漢字や「めん類」など混在表記）をそのまま保持
               front = makeHiragana ? toHiraganaSimple(front) : front;
               back = makeAnswer ? back : '';
               if (!reading && makeHiragana) {
@@ -1421,7 +1418,7 @@
         const makeAnswer = Boolean(el.autoAnswerCheck && el.autoAnswerCheck.checked);
 
         const styleLabelMap = {
-          kanji: '漢字リスト（表面：ひらがな → 裏面：漢字）',
+          kanji: '漢字リスト（表面：ひらがな → 裏面：写真のままの漢字・表記）',
           english: '英語（表面：意味 → 裏面：アルファベットと読み）',
           workbook: '問題集・空欄（表面：問題/空欄 → 裏面：答え）',
           passage: '文章・解説（表面：重要ポイントから問題 → 裏面：答え）',
@@ -1436,7 +1433,7 @@
 
         const styleInstructionMap = {
           kanji:
-            '画像に書かれている漢字と読み（手書き・印刷・ふりがな含む）をすべて正確に読み取ってください。各項目について、表面(front)はひらがなの読みだけ（例：「じき」「しょくじ」）、裏面(back)は漢字だけ（例：「時期」「食事」）にしてください。「〜の答えを確認しよう」などの説明文や「読み：」という接頭辞は絶対に入れないでください。画像にない単語は入れないでください。',
+            '画像に書かれているすべての項目（手書き・印刷・ふりがな含む）を漏れなく読み取ってください。ひらがなが混ざっている語（例：「めん類」）も除外せず、表面(front)はすべてひらがな（例：「めんるい」「しょくじ」「ちょうり」「だいず」「いがい」「しょくひん」「しょくぶつ」「そだつ」）、裏面(back)は画像に書かれている表記そのまま（例：「めん類」「食事」「調理」「大豆」「意外」「食品」「植物」「育つ」）にしてください。「〜の答えを確認しよう」などの説明文や「読み：」という接頭辞は絶対に入れないでください。',
           english:
             '画像に書かれている英単語・カタカナ読み・日本語の意味を正確に読み取ってください。表面(front)は日本語の意味、裏面(back)は英単語とカタカナ読み（例：remember（リメンバー））にしてください。画像にない単語は絶対に入れないでください。',
           workbook:
@@ -1449,7 +1446,7 @@
           `選択カテゴリー: ${selectedCategory}`,
           `作成スタイル: ${styleLabelMap[resolvedStyle]}`,
           styleInstructionMap[resolvedStyle],
-          makeHiragana ? '読み仮名は可能な限りひらがな（または指定の読み）で分かりやすく付けてください。' : '',
+          makeHiragana ? '表面の読みはひらがなで分かりやすく付けてください。' : '',
           makeAnswer ? '裏面(back)の答えも補完してください。' : '裏面(back)は空文字でも構いません。',
           '写真に写っている項目数に合わせてJSON配列で返してください。',
         ]
