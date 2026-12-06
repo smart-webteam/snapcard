@@ -842,6 +842,8 @@
         el.cardBackText.textContent = card.back || '（裏面未入力）';
 
         el.flashcardInner.classList.remove('anim-slide-right', 'anim-slide-left');
+        el.flashcardInner.style.transition = '';
+        el.flashcardInner.style.transform = '';
         if (slideDirection === 'next') {
           void el.flashcardInner.offsetWidth;
           el.flashcardInner.classList.add('anim-slide-right');
@@ -851,18 +853,39 @@
         }
       }
 
+      function animateCardTransition(direction, stepFn) {
+        if (!el.flashcardInner) {
+          stepFn();
+          return;
+        }
+        const outX = direction === 'next' ? '-110px' : '110px';
+        const outRot = direction === 'next' ? '-5deg' : '5deg';
+        el.flashcardInner.style.transition = 'transform 0.16s ease-out, opacity 0.16s ease-out';
+        el.flashcardInner.style.transform = `translateX(${outX}) rotate(${outRot})`;
+        el.flashcardInner.style.opacity = '0.2';
+
+        setTimeout(() => {
+          stepFn();
+          el.flashcardInner.style.opacity = '1';
+        }, 140);
+      }
+
       function goNextCard() {
-        const deck = getCurrentDeck();
-        const total = (deck.cards && deck.cards.length) || 1;
-        currentCardIndex = (currentCardIndex + 1) % total;
-        renderStudyCard('next');
+        animateCardTransition('next', () => {
+          const deck = getCurrentDeck();
+          const total = (deck.cards && deck.cards.length) || 1;
+          currentCardIndex = (currentCardIndex + 1) % total;
+          renderStudyCard('next');
+        });
       }
 
       function goPrevCard() {
-        const deck = getCurrentDeck();
-        const total = (deck.cards && deck.cards.length) || 1;
-        currentCardIndex = (currentCardIndex - 1 + total) % total;
-        renderStudyCard('prev');
+        animateCardTransition('prev', () => {
+          const deck = getCurrentDeck();
+          const total = (deck.cards && deck.cards.length) || 1;
+          currentCardIndex = (currentCardIndex - 1 + total) % total;
+          renderStudyCard('prev');
+        });
       }
 
       // カードタップで裏表反転＆横スワイプでスライド切替
@@ -870,6 +893,7 @@
       let touchStartY = 0;
       let touchCurrentX = 0;
       let isSwiping = false;
+      let swipeDeltaX = 0;
 
       if (el.cardSwipeArea && el.flashcardInner) {
         el.cardSwipeArea.addEventListener(
@@ -879,8 +903,11 @@
             touchStartX = e.touches[0].clientX;
             touchStartY = e.touches[0].clientY;
             touchCurrentX = touchStartX;
+            swipeDeltaX = 0;
             isSwiping = true;
+            el.flashcardInner.classList.remove('anim-slide-right', 'anim-slide-left');
             el.flashcardInner.style.transition = 'none';
+            el.flashcardInner.style.opacity = '1';
           },
           { passive: true }
         );
@@ -892,9 +919,10 @@
             touchCurrentX = e.touches[0].clientX;
             const dx = touchCurrentX - touchStartX;
             const dy = e.touches[0].clientY - touchStartY;
-            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) {
-              const clampedDx = Math.max(-90, Math.min(90, dx));
-              const rotateDeg = clampedDx * 0.08;
+            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 6) {
+              swipeDeltaX = dx;
+              const clampedDx = Math.max(-130, Math.min(130, dx));
+              const rotateDeg = clampedDx * 0.09;
               el.flashcardInner.style.transform = `translateX(${clampedDx}px) rotate(${rotateDeg}deg)`;
             }
           },
@@ -906,17 +934,26 @@
           isSwiping = false;
           const endX = (e.changedTouches && e.changedTouches[0] && e.changedTouches[0].clientX) || touchCurrentX;
           const dx = endX - touchStartX;
+          const movedX = Math.abs(dx) > 8 ? dx : swipeDeltaX;
 
-          el.flashcardInner.style.transition = '';
-          el.flashcardInner.style.transform = '';
-
-          if (Math.abs(dx) > 55) {
-            if (dx < 0) {
+          if (Math.abs(movedX) > 48) {
+            if (movedX < 0) {
               goNextCard();
             } else {
               goPrevCard();
             }
+          } else {
+            el.flashcardInner.style.transition = 'transform 0.2s ease-out';
+            el.flashcardInner.style.transform = 'translateX(0px) rotate(0deg)';
           }
+          swipeDeltaX = 0;
+        });
+
+        el.cardSwipeArea.addEventListener('touchcancel', () => {
+          isSwiping = false;
+          swipeDeltaX = 0;
+          el.flashcardInner.style.transition = 'transform 0.2s ease-out';
+          el.flashcardInner.style.transform = 'translateX(0px) rotate(0deg)';
         });
 
         el.flashcardInner.addEventListener('click', () => {
