@@ -28,13 +28,6 @@
               600: '#db2777',
               700: '#be185d',
             },
-            pop: {
-              pink: '#ec4899',
-              sky: '#0ea5e9',
-              mint: '#10b981',
-              sun: '#f59e0b',
-              grape: '#8b5cf6',
-            },
           },
         },
       },
@@ -157,30 +150,30 @@
   </div>
 
   <!-- カテゴリー追加・名前変更・組み直しモーダル -->
-  <div id="categoryManagerModal" class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[88vh] overflow-y-auto space-y-5">
-      <div class="flex items-center justify-between">
-        <div>
+  <div id="categoryManagerModal" class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl w-full max-w-md sm:max-w-lg p-4 sm:p-6 shadow-2xl border border-slate-200 max-h-[85vh] overflow-y-auto overflow-x-hidden space-y-4 sm:space-y-5 my-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
           <span class="text-[11px] font-extrabold text-brand-600">by Field＆field</span>
-          <h3 class="text-lg font-black text-slate-900">カテゴリーの追加・編集・組み直し</h3>
+          <h3 class="text-base sm:text-lg font-black text-slate-900 truncate">カテゴリーの追加・編集・組み直し</h3>
         </div>
-        <button id="closeCategoryManagerBtn" type="button" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600">
+        <button id="closeCategoryManagerBtn" type="button" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600 shrink-0">
           ✕
         </button>
       </div>
 
       <p class="text-xs text-slate-600 leading-relaxed">
-        例：「中2英語・2学期」で作った単語帳を、あとから「中2英語・全体」にワンタップで組み直せます。
+        例：「漢字」や「中2英語・2学期」を追加して、単語帳や写真のカテゴリーにすぐ使えます。
       </p>
 
       <!-- 新しいカテゴリー追加 -->
-      <div class="bg-brand-50/70 border border-brand-100 rounded-2xl p-4 space-y-2.5">
+      <div class="bg-brand-50/70 border border-brand-100 rounded-2xl p-3 sm:p-4 space-y-2">
         <label for="newCategoryNameInput" class="block text-xs font-extrabold text-slate-800">
           新しいカテゴリーを追加
         </label>
-        <div class="flex gap-2">
-          <input id="newCategoryNameInput" type="text" placeholder="例：中2英語・2学期 / 地理・世界" class="flex-1 bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500" />
-          <button id="addCategoryBtn" type="button" class="pop-btn px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-extrabold shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <input id="newCategoryNameInput" type="text" placeholder="例：漢字 / 中2英語・2学期" class="flex-1 min-w-0 bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <button id="addCategoryBtn" type="button" class="pop-btn px-3.5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-extrabold shrink-0">
             追加
           </button>
         </div>
@@ -212,34 +205,34 @@
 
       <div class="space-y-3">
         <div>
-          <label for="cardFrontInput" class="block text-xs font-extrabold text-slate-700 mb-1">
-            表面（問題・単語・漢字）
+          <label id="cardFrontLabel" for="cardFrontInput" class="block text-xs font-extrabold text-slate-700 mb-1">
+            表面（問題・読み・単語）
           </label>
-          <textarea id="cardFrontInput" rows="2" placeholder="例：生物 / apple" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+          <textarea id="cardFrontInput" rows="2" placeholder="例：せいぶつ / remember" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-1">
             <label for="cardReadingInput" class="block text-xs font-extrabold text-slate-700">
-              カタカナ読み（任意・自動作成可）
+              読み・ヒント（任意・自動作成可）
             </label>
             <button id="autoReadingBtn" type="button" class="text-xs font-extrabold text-brand-600 hover:text-brand-700">
-              自動カタカナ
+              自動ひらがな
             </button>
           </div>
-          <input id="cardReadingInput" type="text" placeholder="例：セイブツ" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <input id="cardReadingInput" type="text" placeholder="例：せいぶつ" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label for="cardBackInput" class="block text-xs font-extrabold text-slate-700">
-              裏面（答え・意味・解説）
+            <label id="cardBackLabel" for="cardBackInput" class="block text-xs font-extrabold text-slate-700">
+              裏面（答え・漢字・意味）
             </label>
             <button id="autoAnswerBtn" type="button" class="text-xs font-extrabold text-brand-600 hover:text-brand-700">
               答えを自動補完
             </button>
           </div>
-          <textarea id="cardBackInput" rows="3" placeholder="例：生き物。植物や動物など命あるもの。" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+          <textarea id="cardBackInput" rows="3" placeholder="例：生物" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
         </div>
       </div>
 
@@ -274,7 +267,7 @@
           <label for="createDeckNameInput" class="block text-xs font-extrabold text-slate-700 mb-1">
             単語帳の名前
           </label>
-          <input id="createDeckNameInput" type="text" placeholder="例：2学期英単語 / 漢字テスト対策" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <input id="createDeckNameInput" type="text" placeholder="例：漢字テスト / 2学期英単語" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500" />
         </div>
 
         <div>
@@ -300,7 +293,6 @@
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b-2 border-pink-100 shadow-2xs">
     <div class="max-w-3xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
-        <!-- ふとったかわいいうさぎの顔アイコン（ヘッダー＆ホーム画面アイコン元） -->
         <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-pink-400 via-rose-400 to-purple-400 p-0.5 shadow-md shadow-pink-200 shrink-0">
           <svg id="chubbyBunnyFaceSvg" viewBox="0 0 180 180" class="w-full h-full rounded-[14px] block" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -313,29 +305,23 @@
             <rect width="180" height="180" rx="40" fill="url(#bunnyBgGrad)" />
             <circle cx="28" cy="30" r="8" fill="#fef08a" />
             <circle cx="152" cy="32" r="6" fill="#bae6fd" />
-            <!-- ふとったうさぎの耳（左右） -->
             <ellipse cx="58" cy="46" rx="18" ry="33" transform="rotate(-15 58 46)" fill="#fffdf9" />
             <ellipse cx="58" cy="49" rx="9.5" ry="21" transform="rotate(-15 58 49)" fill="#fbcfe8" />
             <ellipse cx="122" cy="46" rx="18" ry="33" transform="rotate(15 122 46)" fill="#fffdf9" />
             <ellipse cx="122" cy="49" rx="9.5" ry="21" transform="rotate(15 122 49)" fill="#fbcfe8" />
-            <!-- どーんと大きなふとったまんまる顔 -->
             <ellipse cx="90" cy="109" rx="69" ry="54" fill="#fffdf9" />
-            <!-- ぷっくりほっぺ -->
             <ellipse cx="45" cy="119" rx="16" ry="10.5" fill="#f9a8d4" />
             <ellipse cx="135" cy="119" rx="16" ry="10.5" fill="#f9a8d4" />
-            <!-- つぶらな目・お鼻・にっこり口元 -->
             <circle cx="65" cy="102" r="8" fill="#1e1b4b" />
             <circle cx="62.5" cy="99.5" r="3" fill="#ffffff" />
             <circle cx="115" cy="102" r="8" fill="#1e1b4b" />
             <circle cx="112.5" cy="99.5" r="3" fill="#ffffff" />
             <ellipse cx="90" cy="114" rx="7.5" ry="5.5" fill="#fb7185" />
             <path d="M78 124 Q84 131 90 124 Q96 131 102 124" stroke="#1e1b4b" stroke-width="3.4" fill="none" stroke-linecap="round" />
-            <!-- かわいいひげ -->
             <line x1="24" y1="108" x2="39" y2="111" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" />
             <line x1="23" y1="119" x2="38" y2="119" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" />
             <line x1="156" y1="108" x2="141" y2="111" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" />
             <line x1="157" y1="119" x2="142" y2="119" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" />
-            <!-- キラキラバッジ -->
             <circle cx="147" cy="149" r="15" fill="#fde047" />
             <text x="147" y="155" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="14" fill="#831843">★</text>
           </svg>
@@ -423,7 +409,7 @@
             <!-- 表面 -->
             <div class="card-face bg-white rounded-3xl border-2 border-pink-200 shadow-lg shadow-pink-100/70 p-6 sm:p-8 min-h-[270px] sm:min-h-[300px] flex flex-col justify-between">
               <div class="flex items-center justify-between">
-                <span class="inline-block bg-pink-100 text-pink-600 text-xs font-extrabold px-3 py-1 rounded-full">
+                <span id="cardFrontBadge" class="inline-block bg-pink-100 text-pink-600 text-xs font-extrabold px-3 py-1 rounded-full">
                   表面（問題・単語）
                 </span>
                 <button id="editCurrentCardFrontBtn" type="button" class="text-xs font-extrabold text-slate-400 hover:text-pink-500 px-2 py-1 rounded-lg">
@@ -439,7 +425,7 @@
               </div>
 
               <div class="flex items-center justify-between text-xs font-bold text-slate-400">
-                <span>タップして答え・意味を見る</span>
+                <span id="cardFrontHintText">タップして答え・意味を見る</span>
                 <span id="studiedBadge" class="text-emerald-500 font-extrabold"></span>
               </div>
             </div>
@@ -447,7 +433,7 @@
             <!-- 裏面 -->
             <div class="card-face card-back absolute inset-0 bg-gradient-to-br from-pink-500 via-fuchsia-500 to-indigo-600 text-white rounded-3xl border-2 border-pink-300 shadow-xl p-6 sm:p-8 min-h-[270px] sm:min-h-[300px] flex flex-col justify-between">
               <div class="flex items-center justify-between">
-                <span class="inline-block bg-white/20 text-white text-xs font-extrabold px-3 py-1 rounded-full">
+                <span id="cardBackBadge" class="inline-block bg-white/20 text-white text-xs font-extrabold px-3 py-1 rounded-full">
                   裏面（答え・意味）
                 </span>
                 <button id="editCurrentCardBackBtn" type="button" class="text-xs font-extrabold text-pink-100 hover:text-white px-2 py-1 rounded-lg">
@@ -516,7 +502,7 @@
           </span>
           <h2 class="text-lg sm:text-xl font-black text-slate-900">漢字表・問題集・単語を撮影してカード作成</h2>
           <p class="text-xs sm:text-sm text-slate-600 mt-1">
-            カテゴリーを選んで写真を撮るか画像を選ぶと、中身を読み取ってカタカナ読み・答えを自動補完します。
+            カテゴリーを選んで写真を撮るか画像を選ぶと、中身を読み取って読み・答えを自動補完します。
           </p>
         </div>
 
@@ -540,7 +526,7 @@
           </label>
           <select id="captureModeSelect" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
             <option value="auto" selected>自動判別（カテゴリー＆写真に合わせて作成）</option>
-            <option value="kanji">漢字リスト（読み ⇄ 漢字の書き取り）</option>
+            <option value="kanji">漢字リスト（表面：ひらがな ⇄ 裏面：漢字）</option>
             <option value="workbook">問題集・空欄プリント（問題/空欄 → 答え）</option>
             <option value="passage">文章・解説文（重要ポイントから問題＆答え作成）</option>
             <option value="english">英語（スペル＋カタカナ読み → 意味）</option>
@@ -551,11 +537,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <label class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-extrabold text-slate-700 cursor-pointer">
             <input id="autoKatakanaCheck" type="checkbox" checked class="w-4 h-4 accent-brand-600 rounded" />
-            <span>カタカナ読みを自動生成</span>
+            <span>ひらがな読みを自動生成</span>
           </label>
           <label class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-extrabold text-slate-700 cursor-pointer">
             <input id="autoAnswerCheck" type="checkbox" checked class="w-4 h-4 accent-brand-600 rounded" />
-            <span>答え・意味を自動補完</span>
+            <span>答え・漢字・意味を自動補完</span>
           </label>
         </div>
 
@@ -706,6 +692,7 @@
 
       const DEFAULT_CATEGORIES = [
         'すべて',
+        '漢字',
         '英語',
         '社会',
         '理科',
@@ -728,27 +715,27 @@
             {
               id: 'deck-kanji-1',
               name: '漢字テスト対策（基本）',
-              category: '数学・国語',
+              category: '漢字',
               cards: [
                 {
                   id: 'c-1',
-                  front: '生物',
-                  reading: 'セイブツ',
-                  back: '生き物。植物や動物など命あるもの。',
+                  front: 'せいぶつ',
+                  reading: '読みから漢字を当てよう',
+                  back: '生物',
                   studied: false,
                 },
                 {
                   id: 'c-2',
-                  front: '時期',
-                  reading: 'ジキ',
-                  back: 'ある物事が起こるころや時節。',
+                  front: 'じき',
+                  reading: '読みから漢字を当てよう',
+                  back: '時期',
                   studied: false,
                 },
                 {
                   id: 'c-3',
-                  front: '熱する',
-                  reading: 'ネッスル',
-                  back: '熱を加えて温度を高くすること。',
+                  front: 'ねっする',
+                  reading: '読みから漢字を当てよう',
+                  back: '熱する',
                   studied: false,
                 },
               ],
@@ -760,16 +747,16 @@
               cards: [
                 {
                   id: 'c-4',
-                  front: 'remember',
-                  reading: 'リメンバー',
-                  back: '〜を覚えている、〜を思い出す',
+                  front: '〜を覚えている、〜を思い出す',
+                  reading: '意味から英単語と読みを当てよう',
+                  back: 'remember（リメンバー）',
                   studied: false,
                 },
                 {
                   id: 'c-5',
-                  front: 'subject',
-                  reading: 'サブジェクト',
-                  back: '教科、科目、話題',
+                  front: '教科、科目、話題',
+                  reading: '意味から英単語と読みを当てよう',
+                  back: 'subject（サブジェクト）',
                   studied: false,
                 },
               ],
@@ -813,6 +800,9 @@
           if (!merged.categories.includes('すべて')) {
             merged.categories.unshift('すべて');
           }
+          if (!merged.categories.includes('漢字')) {
+            merged.categories.splice(1, 0, '漢字');
+          }
           if (merged.reminder.lastStudyDate !== getTodayKey()) {
             merged.reminder.studiedCountToday = 0;
             merged.reminder.lastStudyDate = getTodayKey();
@@ -822,6 +812,14 @@
         } catch (err) {
           console.error('状態読み込みエラー:', err);
           return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('状態保存エラー:', err);
         }
       }
 
@@ -839,7 +837,6 @@
       const el = {
         toast: document.getElementById('toast'),
         toastText: document.getElementById('toastText'),
-        // タブ・ビュー
         tabBtns: document.querySelectorAll('.tab-btn'),
         views: {
           study: document.getElementById('view-study'),
@@ -847,7 +844,6 @@
           reminders: document.getElementById('view-reminders'),
           share: document.getElementById('view-share'),
         },
-        // 学習画面コントロール
         categoryFilterSelect: document.getElementById('categoryFilterSelect'),
         openCreateDeckBtn: document.getElementById('openCreateDeckBtn'),
         openAddCardBtn: document.getElementById('openAddCardBtn'),
@@ -856,10 +852,12 @@
         quickMoveCategoryBtn: document.getElementById('quickMoveCategoryBtn'),
         quotaBadgeBtn: document.getElementById('quotaBadgeBtn'),
         quotaCountText: document.getElementById('quotaCountText'),
-        // カード表示
         cardCounterText: document.getElementById('cardCounterText'),
         flashcardStage: document.getElementById('flashcardStage'),
         cardInner: document.getElementById('cardInner'),
+        cardFrontBadge: document.getElementById('cardFrontBadge'),
+        cardBackBadge: document.getElementById('cardBackBadge'),
+        cardFrontHintText: document.getElementById('cardFrontHintText'),
         cardReadingDisplay: document.getElementById('cardReadingDisplay'),
         cardFrontDisplay: document.getElementById('cardFrontDisplay'),
         cardBackSubDisplay: document.getElementById('cardBackSubDisplay'),
@@ -869,19 +867,18 @@
         editCurrentCardBackBtn: document.getElementById('editCurrentCardBackBtn'),
         prevCardBtn: document.getElementById('prevCardBtn'),
         nextCardBtn: document.getElementById('nextCardBtn'),
-        // 下部 中項目・小項目
         deckSelect: document.getElementById('deckSelect'),
         openCategoryManagerBtn: document.getElementById('openCategoryManagerBtn'),
-        // カテゴリー管理モーダル
         categoryManagerModal: document.getElementById('categoryManagerModal'),
         closeCategoryManagerBtn: document.getElementById('closeCategoryManagerBtn'),
         newCategoryNameInput: document.getElementById('newCategoryNameInput'),
         addCategoryBtn: document.getElementById('addCategoryBtn'),
         categoryListContainer: document.getElementById('categoryListContainer'),
         deckReassignContainer: document.getElementById('deckReassignContainer'),
-        // カード追加・編集モーダル
         cardModal: document.getElementById('cardModal'),
         cardModalTitle: document.getElementById('cardModalTitle'),
+        cardFrontLabel: document.getElementById('cardFrontLabel'),
+        cardBackLabel: document.getElementById('cardBackLabel'),
         closeCardModalBtn: document.getElementById('closeCardModalBtn'),
         cancelCardModalBtn: document.getElementById('cancelCardModalBtn'),
         saveCardModalBtn: document.getElementById('saveCardModalBtn'),
@@ -891,14 +888,12 @@
         cardBackInput: document.getElementById('cardBackInput'),
         autoReadingBtn: document.getElementById('autoReadingBtn'),
         autoAnswerBtn: document.getElementById('autoAnswerBtn'),
-        // 単語帳作成モーダル
         createDeckModal: document.getElementById('createDeckModal'),
         closeCreateDeckModalBtn: document.getElementById('closeCreateDeckModalBtn'),
         cancelCreateDeckBtn: document.getElementById('cancelCreateDeckBtn'),
         confirmCreateDeckBtn: document.getElementById('confirmCreateDeckBtn'),
         createDeckNameInput: document.getElementById('createDeckNameInput'),
         createDeckCategorySelect: document.getElementById('createDeckCategorySelect'),
-        // 写真作成ビュー（保存先の単語帳名欄は削除済み）
         newDeckCategorySelect: document.getElementById('newDeckCategorySelect'),
         captureModeSelect: document.getElementById('captureModeSelect'),
         quickAddCategoryFromCaptureBtn: document.getElementById('quickAddCategoryFromCaptureBtn'),
@@ -914,20 +909,17 @@
         addDraftRowBtn: document.getElementById('addDraftRowBtn'),
         draftRowsContainer: document.getElementById('draftRowsContainer'),
         saveDraftCardsBtn: document.getElementById('saveDraftCardsBtn'),
-        // 通知設定ビュー
         dailyQuotaInput: document.getElementById('dailyQuotaInput'),
         reminderStartTimeInput: document.getElementById('reminderStartTimeInput'),
         reminderEnabledCheck: document.getElementById('reminderEnabledCheck'),
         requestNotificationPermBtn: document.getElementById('requestNotificationPermBtn'),
         testReminderBtn: document.getElementById('testReminderBtn'),
         saveReminderBtn: document.getElementById('saveReminderBtn'),
-        // ノルマロックモーダル
         quotaLockModal: document.getElementById('quotaLockModal'),
         lockProgressText: document.getElementById('lockProgressText'),
         lockReminderSummary: document.getElementById('lockReminderSummary'),
         unlockByStudyBtn: document.getElementById('unlockByStudyBtn'),
         openSettingsFromLockBtn: document.getElementById('openSettingsFromLockBtn'),
-        // シェアビュー
         shareUrlInput: document.getElementById('shareUrlInput'),
         copyShareUrlBtn: document.getElementById('copyShareUrlBtn'),
         appleTouchIconLink: document.getElementById('appleTouchIconLink'),
@@ -989,13 +981,41 @@
           state.activeDeckId = deck.id;
           state.currentCardIndex = 0;
         }
-        if (!deck) {
+        if (!deck && activeCategoryFilter === 'すべて') {
           deck = state.decks[0];
           if (deck) {
             state.activeDeckId = deck.id;
           }
         }
         return deck || null;
+      }
+
+      function isKanjiContext(deck) {
+        if (activeCategoryFilter === '漢字') return true;
+        if (deck && (deck.category || '').trim() === '漢字') return true;
+        return false;
+      }
+
+      function isEnglishContext(deck) {
+        const cat = deck && (deck.category || '').trim();
+        if (activeCategoryFilter === '英語' || /英語|英単語/.test(activeCategoryFilter)) return true;
+        if (cat && (cat === '英語' || /英語|英単語/.test(cat))) return true;
+        return false;
+      }
+
+      function toHiraganaSimple(text) {
+        if (!text) return '';
+        return text
+          .trim()
+          .split('')
+          .map((ch) => {
+            const code = ch.charCodeAt(0);
+            if (code >= 0x30a1 && code <= 0x30f6) {
+              return String.fromCharCode(code - 0x60);
+            }
+            return ch;
+          })
+          .join('');
       }
 
       function toKatakanaSimple(text) {
@@ -1005,7 +1025,6 @@
           .split('')
           .map((ch) => {
             const code = ch.charCodeAt(0);
-            // ひらがな -> カタカナ
             if (code >= 0x3041 && code <= 0x3096) {
               return String.fromCharCode(code + 0x60);
             }
@@ -1015,61 +1034,74 @@
       }
 
       function generateAnswerForFront(frontText) {
-        const clean = (frontText || '').trim();
+        const clean = toHiraganaSimple((frontText || '').trim());
         if (!clean) return '';
-        const knownMap = {
-          生物: '生き物。植物や動物など命あるもの。',
-          時期: 'ある物事が起こるころや時節。',
-          熱する: '熱を加えて温度を高くすること。',
-          風通し: '風が通り抜けること。通気。',
-          正月: '1年の初めの月。または元日・三が日。',
-          用意: 'あらかじめ支度・準備をしておくこと。',
-          消化: '食べ物を体内で吸収しやすい形に変えること。',
-          取り出す: '中から外へ引き出して出すこと。',
+        const readingToKanji = {
+          せいぶつ: '生物',
+          じき: '時期',
+          ねっする: '熱する',
+          かぜとおし: '風通し',
+          しょうがつ: '正月',
+          ようい: '用意',
+          しょうか: '消化',
+          とりだす: '取り出す',
         };
-        if (knownMap[clean]) return knownMap[clean];
+        if (readingToKanji[clean]) return readingToKanji[clean];
+        const meaningToEnglish = {
+          '〜を覚えている': 'remember（リメンバー）',
+          '〜を思い出す': 'remember（リメンバー）',
+          '教科': 'subject（サブジェクト）',
+          '科目': 'subject（サブジェクト）',
+          '〜を用意する': 'prepare（プリペア）',
+          '準備する': 'prepare（プリペア）',
+          '大切な': 'important（インポータント）',
+          '重要な': 'important（インポータント）',
+        };
+        for (const key of Object.keys(meaningToEnglish)) {
+          if (clean.includes(key)) return meaningToEnglish[key];
+        }
         if (/^[a-zA-Z\s'-]+$/.test(clean)) {
           return `英単語「${clean}」の意味・使い方を確認しよう`;
         }
-        return `「${clean}」の意味・答えを確認しよう`;
+        return `「${clean}」の答えを確認しよう`;
+      }
+
+      function populateSelectWithCategories(selectEl, categories, selectedValue, prefix = '') {
+        if (!selectEl) return;
+        const prevValue = selectedValue || selectEl.value;
+        selectEl.innerHTML = '';
+        categories.forEach((cat) => {
+          const opt = document.createElement('option');
+          opt.value = cat;
+          opt.textContent = prefix && cat !== 'すべて' ? `${prefix}${cat}` : (cat === 'すべて' ? 'カテゴリー：すべて' : cat);
+          selectEl.appendChild(opt);
+        });
+        if (prevValue && categories.includes(prevValue)) {
+          selectEl.value = prevValue;
+        } else if (categories.length > 0) {
+          selectEl.value = categories[0];
+        }
       }
 
       function renderCategorySelects() {
         const nonAllCategories = state.categories.filter((c) => c !== 'すべて');
 
-        // 学習画面のカテゴリーフィルター
-        el.categoryFilterSelect.innerHTML = '';
-        state.categories.forEach((cat) => {
-          const opt = document.createElement('option');
-          opt.value = cat;
-          opt.textContent = cat === 'すべて' ? 'カテゴリー：すべて' : `カテゴリー：${cat}`;
-          if (cat === activeCategoryFilter) opt.selected = true;
-          el.categoryFilterSelect.appendChild(opt);
-        });
+        populateSelectWithCategories(
+          el.categoryFilterSelect,
+          state.categories,
+          activeCategoryFilter,
+          'カテゴリー：'
+        );
 
-        // 単語帳作成モーダルのカテゴリー
-        el.createDeckCategorySelect.innerHTML = '';
-        nonAllCategories.forEach((cat) => {
-          const opt = document.createElement('option');
-          opt.value = cat;
-          opt.textContent = cat;
-          if (activeCategoryFilter !== 'すべて' && cat === activeCategoryFilter) {
-            opt.selected = true;
-          }
-          el.createDeckCategorySelect.appendChild(opt);
-        });
+        const preferredNonAll = activeCategoryFilter !== 'すべて' && nonAllCategories.includes(activeCategoryFilter)
+          ? activeCategoryFilter
+          : el.createDeckCategorySelect.value;
+        populateSelectWithCategories(el.createDeckCategorySelect, nonAllCategories, preferredNonAll);
 
-        // 写真作成画面のカテゴリー
-        el.newDeckCategorySelect.innerHTML = '';
-        nonAllCategories.forEach((cat) => {
-          const opt = document.createElement('option');
-          opt.value = cat;
-          opt.textContent = cat;
-          if (activeCategoryFilter !== 'すべて' && cat === activeCategoryFilter) {
-            opt.selected = true;
-          }
-          el.newDeckCategorySelect.appendChild(opt);
-        });
+        const preferredCaptureCat = activeCategoryFilter !== 'すべて' && nonAllCategories.includes(activeCategoryFilter)
+          ? activeCategoryFilter
+          : el.newDeckCategorySelect.value;
+        populateSelectWithCategories(el.newDeckCategorySelect, nonAllCategories, preferredCaptureCat);
       }
 
       function renderDeckSelect() {
@@ -1080,7 +1112,7 @@
         if (filtered.length === 0) {
           const opt = document.createElement('option');
           opt.value = '';
-          opt.textContent = 'このカテゴリーには単語帳がありません';
+          opt.textContent = `「${activeCategoryFilter}」にはまだ単語帳がありません`;
           el.deckSelect.appendChild(opt);
           return;
         }
@@ -1130,6 +1162,31 @@
           : '⇅ 表裏反転：OFF（表→裏）';
 
         const deck = getActiveDeck();
+        const kanjiMode = isKanjiContext(deck);
+        const englishMode = isEnglishContext(deck);
+
+        if (kanjiMode && !state.reverseDirection) {
+          el.cardFrontBadge.textContent = '表面（ひらがな・読み）';
+          el.cardBackBadge.textContent = '裏面（漢字・答え）';
+          el.cardFrontHintText.textContent = 'タップして漢字を見る';
+        } else if (kanjiMode && state.reverseDirection) {
+          el.cardFrontBadge.textContent = '表面（漢字・反転中）';
+          el.cardBackBadge.textContent = '裏面（ひらがな・読み）';
+          el.cardFrontHintText.textContent = 'タップして読みを見る';
+        } else if (englishMode && !state.reverseDirection) {
+          el.cardFrontBadge.textContent = '表面（意味）';
+          el.cardBackBadge.textContent = '裏面（英単語・読み）';
+          el.cardFrontHintText.textContent = 'タップしてアルファベットと読みを見る';
+        } else if (englishMode && state.reverseDirection) {
+          el.cardFrontBadge.textContent = '表面（英単語・読み・反転中）';
+          el.cardBackBadge.textContent = '裏面（意味）';
+          el.cardFrontHintText.textContent = 'タップして意味を見る';
+        } else {
+          el.cardFrontBadge.textContent = '表面（問題・単語）';
+          el.cardBackBadge.textContent = '裏面（答え・意味）';
+          el.cardFrontHintText.textContent = 'タップして答え・意味を見る';
+        }
+
         if (!deck || !Array.isArray(deck.cards) || deck.cards.length === 0) {
           el.cardCounterText.textContent = 'カード 0 / 0';
           el.cardReadingDisplay.textContent = '';
@@ -1151,17 +1208,27 @@
         el.cardCounterText.textContent = `カード ${state.currentCardIndex + 1} / ${deck.cards.length}`;
 
         if (!state.reverseDirection) {
-          el.cardReadingDisplay.textContent = card.reading ? `【${card.reading}】` : '';
-          el.cardFrontDisplay.textContent = card.front || '（問題未入力）';
-          el.cardBackSubDisplay.textContent = card.front
-            ? `${card.front}${card.reading ? `（${card.reading}）` : ''}`
-            : '';
+          const frontText = kanjiMode ? toHiraganaSimple(card.front || '') : (card.front || '');
+          const subHint = kanjiMode
+            ? (card.reading && card.reading !== frontText ? `【${card.reading}】` : '【読みから漢字を当てよう】')
+            : englishMode
+              ? (card.reading && card.reading !== frontText ? `【${card.reading}】` : '【意味から英単語と読みを当てよう】')
+              : (card.reading ? `【${card.reading}】` : '');
+
+          el.cardReadingDisplay.textContent = subHint;
+          el.cardFrontDisplay.textContent = frontText || '（未入力）';
+          el.cardBackSubDisplay.textContent = kanjiMode
+            ? (frontText ? `読み：${frontText}` : '')
+            : englishMode
+              ? (frontText ? `意味：${frontText}` : '')
+              : (frontText ? `問題：${frontText}` : '');
           el.cardBackDisplay.textContent = card.back || '（答え未入力）';
         } else {
+          const frontText = kanjiMode ? toHiraganaSimple(card.front || '') : (card.front || '');
           el.cardReadingDisplay.textContent = '';
           el.cardFrontDisplay.textContent = card.back || '（答え未入力）';
-          el.cardBackSubDisplay.textContent = '元の問題・単語';
-          el.cardBackDisplay.textContent = `${card.front || ''}${card.reading ? `（${card.reading}）` : ''}`;
+          el.cardBackSubDisplay.textContent = kanjiMode ? 'ひらがな（読み）' : (englishMode ? '日本語の意味' : '元の問題・単語');
+          el.cardBackDisplay.textContent = `${frontText || ''}${!kanjiMode && !englishMode && card.reading ? `（${card.reading}）` : ''}`;
         }
 
         el.studiedBadge.textContent = card.studied ? '学習済み ✓' : '';
@@ -1201,8 +1268,6 @@
         if (!deck || deck.cards.length === 0 || isCardTransitioning) return;
 
         isCardTransitioning = true;
-        // delta > 0 は「次へ（左へスライドアウト→右からスライドイン）」
-        // delta < 0 は「前へ（右へスライドアウト→左からスライドイン）」
         const outX = delta > 0 ? '-85%' : '85%';
         const outRotate = delta > 0 ? '-6deg' : '6deg';
         const inClass = delta > 0 ? 'slide-in-right' : 'slide-in-left';
@@ -1234,18 +1299,29 @@
           showToast('先に単語帳を作成してください');
           return;
         }
+        const kanjiMode = isKanjiContext(deck);
+        const englishMode = isEnglishContext(deck);
+        el.cardFrontLabel.textContent = kanjiMode
+          ? '表面（ひらがな・読み）'
+          : (englishMode ? '表面（意味）' : '表面（問題・読み・単語）');
+        el.cardBackLabel.textContent = kanjiMode
+          ? '裏面（漢字・答え）'
+          : (englishMode ? '裏面（アルファベット・読み）' : '裏面（答え・意味・解説）');
+
         editingCardIndex = indexToEdit;
         if (indexToEdit !== null && deck.cards[indexToEdit]) {
           const target = deck.cards[indexToEdit];
           el.cardModalTitle.textContent = 'カードを編集';
-          el.cardFrontInput.value = target.front || '';
+          el.cardFrontInput.value = kanjiMode ? toHiraganaSimple(target.front || '') : (target.front || '');
           el.cardReadingInput.value = target.reading || '';
           el.cardBackInput.value = target.back || '';
           el.deleteSingleCardBtn.classList.remove('hidden');
         } else {
           el.cardModalTitle.textContent = 'カードを追加';
           el.cardFrontInput.value = '';
-          el.cardReadingInput.value = '';
+          el.cardReadingInput.value = kanjiMode
+            ? '読みから漢字を当てよう'
+            : (englishMode ? '意味から英単語と読みを当てよう' : '');
           el.cardBackInput.value = '';
           el.deleteSingleCardBtn.classList.add('hidden');
         }
@@ -1263,7 +1339,9 @@
       function saveCardFromModal() {
         const deck = getActiveDeck();
         if (!deck) return;
-        const front = el.cardFrontInput.value.trim();
+        const kanjiMode = isKanjiContext(deck);
+        const rawFront = el.cardFrontInput.value.trim();
+        const front = kanjiMode ? toHiraganaSimple(rawFront) : rawFront;
         const reading = el.cardReadingInput.value.trim();
         const back = el.cardBackInput.value.trim();
 
@@ -1272,7 +1350,7 @@
           return;
         }
 
-        const finalFront = front || '問題';
+        const finalFront = front || 'もんだい';
         const finalBack = back || generateAnswerForFront(finalFront);
 
         if (editingCardIndex !== null && deck.cards[editingCardIndex]) {
@@ -1358,17 +1436,17 @@
 
         nonAll.forEach((catName) => {
           const row = document.createElement('div');
-          row.className = 'flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2';
+          row.className = 'flex items-center gap-1.5 sm:gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2 min-w-0';
 
           const input = document.createElement('input');
           input.type = 'text';
           input.value = catName;
-          input.className = 'flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-900';
+          input.className = 'flex-1 min-w-0 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-900';
 
           const renameBtn = document.createElement('button');
           renameBtn.type = 'button';
           renameBtn.textContent = '変更';
-          renameBtn.className = 'px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold';
+          renameBtn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shrink-0';
           renameBtn.addEventListener('click', () => {
             const nextName = input.value.trim();
             if (!nextName || nextName === 'すべて') {
@@ -1395,7 +1473,7 @@
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
           delBtn.textContent = '削除';
-          delBtn.className = 'px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold';
+          delBtn.className = 'px-2 sm:px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold shrink-0';
           delBtn.addEventListener('click', () => {
             if (nonAll.length <= 1) {
               showToast('カテゴリーは最低1つ残してください');
@@ -1421,18 +1499,17 @@
           el.categoryListContainer.appendChild(row);
         });
 
-        // 単語帳ごとの組み直し一覧
         el.deckReassignContainer.innerHTML = '';
         state.decks.forEach((deck) => {
           const row = document.createElement('div');
-          row.className = 'flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5';
+          row.className = 'flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5 min-w-0';
 
           const label = document.createElement('div');
-          label.className = 'text-xs font-extrabold text-slate-800 truncate';
+          label.className = 'text-xs font-extrabold text-slate-800 truncate min-w-0 flex-1';
           label.textContent = `${deck.name}（${deck.cards.length}枚）`;
 
           const select = document.createElement('select');
-          select.className = 'bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900 shrink-0';
+          select.className = 'max-w-[45%] bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-900 shrink-0';
           state.categories
             .filter((c) => c !== 'すべて')
             .forEach((cat) => {
@@ -1466,6 +1543,8 @@
       function closeCategoryManager() {
         el.categoryManagerModal.classList.add('hidden');
         el.categoryManagerModal.classList.remove('flex');
+        renderCategorySelects();
+        renderDeckSelect();
       }
 
       function handleImageSelected(file) {
@@ -1517,7 +1596,7 @@
           const frontInput = document.createElement('input');
           frontInput.type = 'text';
           frontInput.value = item.front || '';
-          frontInput.placeholder = '表面（問題・読み・単語）';
+          frontInput.placeholder = '表面（ひらがな・問題・単語）';
           frontInput.className = 'w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-900';
           frontInput.addEventListener('input', (e) => {
             draftCards[idx].front = e.target.value;
@@ -1526,7 +1605,7 @@
           const readingInput = document.createElement('input');
           readingInput.type = 'text';
           readingInput.value = item.reading || '';
-          readingInput.placeholder = 'カタカナ読み・メモ（任意）';
+          readingInput.placeholder = '読み・ヒント（任意）';
           readingInput.className = 'w-full bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-700';
           readingInput.addEventListener('input', (e) => {
             draftCards[idx].reading = e.target.value;
@@ -1535,7 +1614,7 @@
           const backInput = document.createElement('input');
           backInput.type = 'text';
           backInput.value = item.back || '';
-          backInput.placeholder = '裏面（答え・漢字・意味）';
+          backInput.placeholder = '裏面（漢字・答え・意味）';
           backInput.className = 'w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-900';
           backInput.addEventListener('input', (e) => {
             draftCards[idx].back = e.target.value;
@@ -1554,33 +1633,32 @@
           return modeValue;
         }
         const cat = (categoryName || '').trim();
-        if (/漢字|国語/.test(cat)) return 'kanji';
+        if (/漢字/.test(cat)) return 'kanji';
         if (/英語|英単語/.test(cat)) return 'english';
         if (/社会|理科/.test(cat)) return 'workbook';
+        if (/国語/.test(cat)) return 'kanji';
         return 'passage';
       }
 
-      function buildCardsByStyle(style, makeKatakana, makeAnswer) {
-        // 漢字リスト：必然的に「読み」と「漢字（書き方）」の裏表にする
+      function buildCardsByStyle(style, makeHiragana, makeAnswer) {
         if (style === 'kanji') {
           const kanjiList = [
-            { reading: 'セイブツ', kanji: '生物' },
-            { reading: 'ジキ', kanji: '時期' },
-            { reading: 'ネッスル', kanji: '熱する' },
-            { reading: 'カゼトオシ', kanji: '風通し' },
-            { reading: 'ショウガツ', kanji: '正月' },
-            { reading: 'ヨウイ', kanji: '用意' },
-            { reading: 'ショウカ', kanji: '消化' },
-            { reading: 'トリダス', kanji: '取り出す' },
+            { hiragana: 'せいぶつ', kanji: '生物' },
+            { hiragana: 'じき', kanji: '時期' },
+            { hiragana: 'ねっする', kanji: '熱する' },
+            { hiragana: 'かぜとおし', kanji: '風通し' },
+            { hiragana: 'しょうがつ', kanji: '正月' },
+            { hiragana: 'ようい', kanji: '用意' },
+            { hiragana: 'しょうか', kanji: '消化' },
+            { hiragana: 'とりだす', kanji: '取り出す' },
           ];
           return kanjiList.map((item) => ({
-            front: item.reading,
-            reading: makeKatakana ? '漢字の書き方を答えよう' : '',
+            front: makeHiragana ? toHiraganaSimple(item.hiragana) : item.kanji,
+            reading: makeHiragana ? '読みから漢字を当てよう' : '',
             back: makeAnswer ? item.kanji : '',
           }));
         }
 
-        // 英語：表面にスペル＋カタカナ読み、裏面に意味
         if (style === 'english') {
           const englishList = [
             { word: 'remember', katakana: 'リメンバー', meaning: '〜を覚えている、〜を思い出す' },
@@ -1589,13 +1667,14 @@
             { word: 'important', katakana: 'インポータント', meaning: '大切な、重要な' },
           ];
           return englishList.map((item) => ({
-            front: makeKatakana ? `${item.word}（${item.katakana}）` : item.word,
-            reading: makeKatakana ? item.katakana : '',
-            back: makeAnswer ? item.meaning : '',
+            front: item.meaning,
+            reading: makeHiragana ? '意味から英単語と読みを当てよう' : '',
+            back: makeAnswer
+              ? (makeHiragana ? `${item.word}（${item.katakana}）` : item.word)
+              : '',
           }));
         }
 
-        // 社会・理科などの問題集：空欄・問題箇所を表面に、答え・解説を裏面に
         if (style === 'workbook') {
           const workbookList = [
             {
@@ -1621,30 +1700,28 @@
           ];
           return workbookList.map((item) => ({
             front: item.question,
-            reading: makeKatakana ? toKatakanaSimple(item.tag) : '',
+            reading: makeHiragana ? toKatakanaSimple(item.tag) : '',
             back: makeAnswer ? item.answer : '',
           }));
         }
 
-        // 文章・解説プリントなど：問題になりそうな重要ポイントを抜き出して問題＆答えを作成
-        const passageList = [
+        return [
           {
             front: '【文章から作成】本文で最も伝えられている中心となる考え・結論は何ですか？',
-            reading: makeKatakana ? 'ブンショウヨミトリ' : '',
+            reading: makeHiragana ? 'ぶんしょうよみとり' : '',
             back: makeAnswer ? '筆者が繰り返し述べている主張や、段落のまとめにある要点を答えよう。' : '',
           },
           {
             front: '【文章から作成】「そのため」「したがって」などの接続語の後にある重要な理由や結果は？',
-            reading: makeKatakana ? 'ジュウヨウポイント' : '',
+            reading: makeHiragana ? 'じゅうようぽいんと' : '',
             back: makeAnswer ? '接続語の直後に続く因果関係のポイントを整理して答えよう。' : '',
           },
           {
             front: '【文章から作成】本文中の指示語（「これ」「その点」など）が指している内容はどれ？',
-            reading: makeKatakana ? 'シジゴチェック' : '',
+            reading: makeHiragana ? 'しじごちぇっく' : '',
             back: makeAnswer ? '指示語のすぐ前に書かれている語句や文の内容を当てはめて確認しよう。' : '',
           },
         ];
-        return passageList;
       }
 
       function extractCardsFromSelectedImage() {
@@ -1658,7 +1735,7 @@
         const resolvedStyle = detectCaptureStyle(selectedCategory, modeValue);
 
         const styleLabelMap = {
-          kanji: '漢字リスト（読み ⇄ 漢字の書き取り）',
+          kanji: '漢字リスト（表面：ひらがな → 裏面：漢字）',
           english: '英語（スペル＋カタカナ読み → 意味）',
           workbook: '問題集・空欄（問題/空欄 → 答え）',
           passage: '文章・解説（重要ポイントから問題＆答え）',
@@ -1667,25 +1744,27 @@
         el.extractStatusText.classList.remove('hidden');
         el.extractStatusText.textContent = `「${styleLabelMap[resolvedStyle]}」形式でカード候補を作成しました。必要に応じて文字を直して保存してください。`;
 
-        const makeKatakana = el.autoKatakanaCheck.checked;
+        const makeHiragana = el.autoKatakanaCheck.checked;
         const makeAnswer = el.autoAnswerCheck.checked;
 
-        draftCards = buildCardsByStyle(resolvedStyle, makeKatakana, makeAnswer);
+        draftCards = buildCardsByStyle(resolvedStyle, makeHiragana, makeAnswer);
         renderDraftRows();
         showToast(`${styleLabelMap[resolvedStyle]}でカードを作成しました`);
       }
 
       function saveDraftCardsToSelectedCategory() {
         const selectedCategory = el.newDeckCategorySelect.value || 'その他';
+        const kanjiMode = selectedCategory === '漢字';
         const validCards = draftCards
           .map((c) => {
-            const front = (c.front || '').trim();
+            const rawFront = (c.front || '').trim();
+            const front = kanjiMode ? toHiraganaSimple(rawFront) : rawFront;
             const back = (c.back || '').trim();
             const reading = (c.reading || '').trim();
             if (!front && !back) return null;
             return {
               id: `card-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-              front: front || '問題',
+              front: front || 'もんだい',
               reading,
               back: back || generateAnswerForFront(front),
               studied: false,
@@ -1740,6 +1819,10 @@
           btn.classList.toggle('text-slate-600', !isActive);
           btn.classList.toggle('hover:text-pink-600', !isActive);
         });
+        if (tabName === 'capture' || tabName === 'study') {
+          renderCategorySelects();
+          renderDeckSelect();
+        }
       }
 
       function triggerReminderAlert(isTest = false) {
@@ -1824,7 +1907,7 @@
         el.deleteSingleCardBtn.addEventListener('click', deleteEditingCard);
 
         el.autoReadingBtn.addEventListener('click', () => {
-          el.cardReadingInput.value = toKatakanaSimple(el.cardFrontInput.value);
+          el.cardReadingInput.value = toHiraganaSimple(el.cardFrontInput.value);
         });
         el.autoAnswerBtn.addEventListener('click', () => {
           el.cardBackInput.value = generateAnswerForFront(el.cardFrontInput.value);
@@ -1841,7 +1924,6 @@
         el.prevCardBtn.addEventListener('click', () => slideToCard(-1));
         el.nextCardBtn.addEventListener('click', () => slideToCard(1));
 
-        // スワイプ中にカードを横へ追従させ、離した方向にスライド切り替え
         el.flashcardStage.addEventListener('touchstart', (e) => {
           if (isCardTransitioning) return;
           if (e.touches && e.touches.length > 0) {
@@ -1872,7 +1954,6 @@
           const diffX = endX - touchStartX;
 
           if (Math.abs(diffX) > 50 && !isCardTransitioning) {
-            // 左スワイプ（diffX < 0）で次へ、右スワイプ（diffX > 0）で前へ
             slideToCard(diffX < 0 ? 1 : -1);
           } else {
             el.flashcardStage.classList.add('slide-anim');
@@ -1881,13 +1962,12 @@
           }
         }, { passive: true });
 
-        // カテゴリー管理
         el.openCategoryManagerBtn.addEventListener('click', openCategoryManager);
         el.quickMoveCategoryBtn.addEventListener('click', openCategoryManager);
         el.quickAddCategoryFromCaptureBtn.addEventListener('click', openCategoryManager);
         el.closeCategoryManagerBtn.addEventListener('click', closeCategoryManager);
 
-        el.addCategoryBtn.addEventListener('click', () => {
+        function handleAddNewCategory() {
           const name = el.newCategoryNameInput.value.trim();
           if (!name || name === 'すべて') {
             showToast('新しいカテゴリー名を入力してください');
@@ -1901,11 +1981,21 @@
           el.newCategoryNameInput.value = '';
           saveState();
           renderCategoryManager();
-          renderStudyView();
+          renderCategorySelects();
+          el.newDeckCategorySelect.value = name;
+          el.createDeckCategorySelect.value = name;
+          renderDeckSelect();
           showToast(`「${name}」を追加しました`);
+        }
+
+        el.addCategoryBtn.addEventListener('click', handleAddNewCategory);
+        el.newCategoryNameInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleAddNewCategory();
+          }
         });
 
-        // 写真作成
         el.cameraFileInput.addEventListener('change', (e) => {
           if (e.target.files && e.target.files[0]) {
             handleImageSelected(e.target.files[0]);
@@ -1929,7 +2019,6 @@
         });
         el.saveDraftCardsBtn.addEventListener('click', saveDraftCardsToSelectedCategory);
 
-        // 通知・ノルマ設定
         el.dailyQuotaInput.value = state.reminder.dailyQuota || 3;
         el.reminderStartTimeInput.value = state.reminder.startTime || '21:00';
         el.reminderEnabledCheck.checked = Boolean(state.reminder.enabled);
@@ -1977,7 +2066,6 @@
           switchTab('reminders');
         });
 
-        // シェアURLコピー
         el.copyShareUrlBtn.addEventListener('click', () => {
           el.shareUrlInput.select();
           try {
