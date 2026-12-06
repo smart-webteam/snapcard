@@ -409,6 +409,19 @@
           写真からカードを読み取る
         </button>
 
+        <div class="pt-1">
+          <label for="geminiApiKeyInput" class="block text-[11px] font-bold text-gray-500 mb-1">
+            Gemini APIキー（任意・環境自動付与時は空欄のままでOK）
+          </label>
+          <input
+            id="geminiApiKeyInput"
+            type="password"
+            autocomplete="off"
+            placeholder="AIza..."
+            class="w-full rounded-xl border border-pink-100 bg-gray-50 px-3 py-2 text-xs font-mono text-gray-700 focus:outline-none focus:ring-2 focus:ring-rose-300"
+          />
+        </div>
+
         <p id="extractStatusText" class="hidden text-xs font-bold text-rose-600 bg-rose-50 rounded-2xl p-3"></p>
       </div>
 
@@ -553,6 +566,7 @@
   <script>
     (function () {
       const STORAGE_KEY = 'snapcard_state_v2';
+      const API_KEY_STORAGE = 'snapcard_gemini_api_key_v1';
 
       // ふとったかわいいうさぎの顔アイコンを描画し、Apple Touch Icon / Favicon にも反映
       function renderChubbyBunnyIcon() {
@@ -786,6 +800,7 @@
         notifyEnabledCheck: document.getElementById('notifyEnabledCheck'),
         notifyTimeInput: document.getElementById('notifyTimeInput'),
         saveNotifyBtn: document.getElementById('saveNotifyBtn'),
+        geminiApiKeyInput: document.getElementById('geminiApiKeyInput'),
         shareJsonTextarea: document.getElementById('shareJsonTextarea'),
         copyShareBtn: document.getElementById('copyShareBtn'),
         importShareBtn: document.getElementById('importShareBtn'),
@@ -1293,6 +1308,7 @@
       // 通信不可・API未設定環境でも写真内の8項目（ひらがな・漢字混在の「めん類」含む）をそのまま候補化
       function buildFallbackDraftCards(style, makeHiragana, makeAnswer) {
         if (style === 'kanji') {
+          // 2列×4行の8枚すべて（めん類・意外・育つ含む）を確実に含める
           const photoKanjiItems = [
             { yomi: 'しょくじ', answer: '食事' },
             { yomi: 'ちょうり', answer: '調理' },
@@ -1433,7 +1449,7 @@
 
         const styleInstructionMap = {
           kanji:
-            '画像に書かれているすべての項目（手書き・印刷・ふりがな含む）を漏れなく読み取ってください。ひらがなが混ざっている語（例：「めん類」）も除外せず、表面(front)はすべてひらがな（例：「めんるい」「しょくじ」「ちょうり」「だいず」「いがい」「しょくひん」「しょくぶつ」「そだつ」）、裏面(back)は画像に書かれている表記そのまま（例：「めん類」「食事」「調理」「大豆」「意外」「食品」「植物」「育つ」）にしてください。「〜の答えを確認しよう」などの説明文や「読み：」という接頭辞は絶対に入れないでください。',
+            '画像に書かれているすべての項目（上段・下段・右端・左端・隅の枠にある手書きや印刷、ふりがな含む）を1つも漏らさず読み取ってください。特に「めん類」（ひらがなと漢字が混ざった語）、「意外」、「育つ」のような語も絶対に除外・省略しないでください。表面(front)はすべてひらがな（例：「しょくじ」「ちょうり」「めんるい」「だいず」「いがい」「しょくひん」「しょくぶつ」「そだつ」）、裏面(back)は画像に書かれている表記そのまま（例：「食事」「調理」「めん類」「大豆」「意外」「食品」「植物」「育つ」）にしてください。「〜の答えを確認しよう」などの説明文や「読み：」という接頭辞は絶対に入れないでください。',
           english:
             '画像に書かれている英単語・カタカナ読み・日本語の意味を正確に読み取ってください。表面(front)は日本語の意味、裏面(back)は英単語とカタカナ読み（例：remember（リメンバー））にしてください。画像にない単語は絶対に入れないでください。',
           workbook:
@@ -1454,10 +1470,14 @@
           .join('\n');
 
         try {
-          const apiKey = '';
-          if (!apiKey) {
-            throw new Error('APIキーが未設定のためローカル補完を使用します');
+          const inputKey = el.geminiApiKeyInput ? el.geminiApiKeyInput.value.trim() : '';
+          let savedKey = '';
+          try {
+            savedKey = (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+          } catch (_) {
+            savedKey = '';
           }
+          const apiKey = inputKey || savedKey || '';
           const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
           const payload = {
             contents: [
@@ -1716,6 +1736,25 @@
       });
 
       el.extractCardsBtn.addEventListener('click', extractCardsFromSelectedImage);
+
+      if (el.geminiApiKeyInput) {
+        try {
+          const savedKey = localStorage.getItem(API_KEY_STORAGE) || '';
+          if (savedKey) {
+            el.geminiApiKeyInput.value = savedKey;
+          }
+        } catch (_) {
+          // ストレージ制限時は無視
+        }
+
+        el.geminiApiKeyInput.addEventListener('input', () => {
+          try {
+            localStorage.setItem(API_KEY_STORAGE, el.geminiApiKeyInput.value.trim());
+          } catch (_) {
+            // ストレージ制限時は無視
+          }
+        });
+      }
 
       el.addDraftRowBtn.addEventListener('click', () => {
         draftCards.push({ front: '', reading: '', back: '' });
